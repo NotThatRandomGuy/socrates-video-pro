@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.3.2 — 2026-12-01
+
+### Major Updates
+
+- Repaired the Windows update handoff. After saving your work, you can explicitly choose to open setup and close the editor so the installer can replace the old files. A recovery checkpoint and successful process launch are required before the editor closes.
+- Verified downloads can now be kept for later and reopened from Help or the update button, including after restarting or going offline. Installation remains entirely optional.
+
+### Minor Updates
+
+- Added live download and verification stages with percentages and byte counts, clearer installation guidance, and friendly retry messages.
+- Added regression checks for transfer failures, cancellation, installer launch acknowledgement, deferred installation, and offline access to downloaded updates. Added project compatibility coverage for 1.3.0.
+- Extended browser-test startup time for busy build machines and added useful startup failure details. Native package checks now verify the updater starts idle without downloading or installing anything.
+
+### Bug Fixes
+
+- Updated two build dependencies to fix published command-launch and filename-matching vulnerabilities.
+- Fixed the update flow that left the old editor running while Windows setup needed its files, and removed the redundant optional-component prompt before Windows setup.
+- Fixed lost access to a downloaded update after choosing Keep editing or encountering a launch failure. Update preferences and verified download details are retained separately.
+- Fixed downloads that could appear stuck without progress. Idle connections, file verification, and renderer recovery checks now have bounded waits or cancellation support.
+- Cancelled or failed transfers remove partial files. Closing a download notification cannot open an installation prompt when a late result arrives.
+- Recheck the saved file before installation and stop safely if it has changed. Prevent saving an update over the running executable.
+- Prevent an older cached download from hiding a newer available release, and ignore malformed entries in release download lists.
+- Preserve the editor and downloaded file when the user declines closing, the recovery checkpoint fails, or the installer cannot start.
+
+
 ## 1.3.0 — 2026-11-27
 
 ### Major Updates

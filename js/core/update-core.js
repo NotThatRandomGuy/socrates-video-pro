@@ -19,7 +19,7 @@
     const version=parts(data.tag_name).join('.');
     const url=repo+'/releases/tag/'+data.tag_name;
     if(data.html_url!==url) throw Error('Unexpected release address');
-    const assets=data.assets.filter(a=>typeof a.name==='string' && a.state==='uploaded'
+    const assets=data.assets.filter(a=>a && typeof a.name==='string' && a.state==='uploaded'
       && Number.isSafeInteger(a.size) && a.size>0 && a.size<2**32
       && a.browser_download_url===repo+'/releases/download/'+data.tag_name+'/'+a.name
       && /^[\w.-]+$/.test(a.name));

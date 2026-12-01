@@ -91,6 +91,8 @@ async function createWindow() {
         if (!window.desktopUpdates || typeof require !== 'undefined') throw Error('Update bridge or sandbox failed');
         const updateInfo=await window.desktopUpdates.info();
         if(updateInfo.version!==APP_VERSION) throw Error('Updater version mismatch');
+        const updateStatus=await window.desktopUpdates.status();
+        if(updateStatus.phase!=='idle' || updateStatus.ready || updateStatus.installing) throw Error('Updater startup state failed');
         await window.desktopUpdates.preferences({enabled:false,skipped:[],remindUntil:0});
         Startup.close();
         Cmd.addGenerated('shape'); Cmd.cropCanvas({x:100,y:100,width:1000,height:800}); Cmd.centerClip();

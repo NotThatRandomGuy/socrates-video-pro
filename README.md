@@ -1,6 +1,6 @@
 # Socrates Video Pro
 
-A local, multitrack video editor for the web, Windows, Linux, and macOS. Edit, animate, mix, and export on your own machine. The browser app has no runtime dependencies or build step; the desktop apps bundle Chromium with Electron. See the [1.3.0 changelog](CHANGELOG.md).
+A local, multitrack video editor for the web, Windows, Linux, and macOS. Edit, animate, mix, and export on your own machine. The browser app has no runtime dependencies or build step; the desktop apps bundle Chromium with Electron. See the [1.3.2 changelog](CHANGELOG.md).
 
 ![Socrates Video Pro workspace](tests/screenshot.png)
 
@@ -10,12 +10,12 @@ Download the latest files from [Releases](https://github.com/NotThatRandomGuy/so
 
 | Download | How to use it |
 | --- | --- |
-| `Socrates-Video-Pro-1.3.0-Setup-x64.exe` | Windows 10/11, 64-bit. Run the installer, choose a folder, and launch from Start or the desktop shortcut. Uninstall through Windows Settings. |
-| `Socrates-Video-Pro-1.3.0-Portable-x64.exe` | Place in a writable folder and run. No installation is required. Recovery and media cache live in the adjacent `SocratesVideoPro-data` folder; keep that folder with the executable when moving it. |
-| `Socrates-Video-Pro-1.3.0-Linux-x86_64.AppImage` | Linux x86-64, Ubuntu 22.04 or compatible. Make executable and launch; instructions below. |
-| `Socrates-Video-Pro-1.3.0-Linux-amd64.deb` | Debian/Ubuntu x86-64. Install with the system package manager; instructions below. |
-| `Socrates-Video-Pro-1.3.0-macOS-arm64.dmg` | macOS 13 or later on Apple silicon (M-series). Open the disk image and drag the app to Applications. |
-| `Socrates-Video-Pro-1.3.0-macOS-x64.dmg` | macOS 13 or later on an Intel Mac. Open the disk image and drag the app to Applications. |
+| `Socrates-Video-Pro-1.3.2-Setup-x64.exe` | Windows 10/11, 64-bit. Run the installer, choose a folder, and launch from Start or the desktop shortcut. Uninstall through Windows Settings. |
+| `Socrates-Video-Pro-1.3.2-Portable-x64.exe` | Place in a writable folder and run. No installation is required. Recovery and media cache live in the adjacent `SocratesVideoPro-data` folder; keep that folder with the executable when moving it. |
+| `Socrates-Video-Pro-1.3.2-Linux-x86_64.AppImage` | Linux x86-64, Ubuntu 22.04 or compatible. Make executable and launch; instructions below. |
+| `Socrates-Video-Pro-1.3.2-Linux-amd64.deb` | Debian/Ubuntu x86-64. Install with the system package manager; instructions below. |
+| `Socrates-Video-Pro-1.3.2-macOS-arm64.dmg` | macOS 13 or later on Apple silicon (M-series). Open the disk image and drag the app to Applications. |
+| `Socrates-Video-Pro-1.3.2-macOS-x64.dmg` | macOS 13 or later on an Intel Mac. Open the disk image and drag the app to Applications. |
 | `Socrates-Video-Pro-Web.zip` | Extract and open `index.html` in current Chrome or Edge. You can also serve the extracted files from any static web host. |
 
 Windows executables are signed locally with a **self-signed** certificate attributed to NotThatRandomGuy. Windows can still show an unknown-publisher warning. The public certificate is included; its non-exportable private key stays on the signing machine. All release downloads are covered by a locally signed checksum list, including the Mac disk images, Linux packages, and web ZIP. See verification below.
@@ -35,21 +35,21 @@ Allow camera, microphone, or screen recording in **Privacy & Security** when pro
 For AppImage:
 
 ```sh
-chmod +x Socrates-Video-Pro-1.3.0-Linux-x86_64.AppImage
-./Socrates-Video-Pro-1.3.0-Linux-x86_64.AppImage
+chmod +x Socrates-Video-Pro-1.3.2-Linux-x86_64.AppImage
+./Socrates-Video-Pro-1.3.2-Linux-x86_64.AppImage
 ```
 
 If your distribution lacks AppImage's FUSE support, extract and run instead:
 
 ```sh
-./Socrates-Video-Pro-1.3.0-Linux-x86_64.AppImage --appimage-extract
+./Socrates-Video-Pro-1.3.2-Linux-x86_64.AppImage --appimage-extract
 ./squashfs-root/AppRun
 ```
 
 For Debian/Ubuntu:
 
 ```sh
-sudo apt install ./Socrates-Video-Pro-1.3.0-Linux-amd64.deb
+sudo apt install ./Socrates-Video-Pro-1.3.2-Linux-amd64.deb
 socrates-video-pro
 # To uninstall:
 sudo apt remove socrates-video-pro
@@ -63,7 +63,7 @@ To run the source in a browser, download or clone this repository and open `inde
 
 Short Form Studio is an optional authoring component for edits, reels, and short videos. The installation payload is bundled for offline use. Its code is copied into the desktop user-data components folder and loaded only after you choose to install it. The base editor remains available with the component declined. Rendering support for saved masks and perspective is included in the editor so projects keep their appearance when the authoring component is disabled.
 
-The Windows setup wizard includes an **Install optional Short Form Studio** checkbox during fresh installations and update installations. Existing installer choices are preselected. Portable Windows, Mac DMG, Linux AppImage/DEB, and web editions use the in-app component chooser during first-launch setup. The updater also offers component settings before handing you the downloaded installer or package. Use **Help → Optional components** to change your choice later. Disabling removes the installed desktop component code while keeping projects.
+The Windows setup wizard includes an **Install optional Short Form Studio** checkbox during fresh installations and update installations. Existing installer choices are preselected. Portable Windows, Mac DMG, Linux AppImage/DEB, and web editions use the in-app component chooser during first-launch setup. Windows updates use the setup wizard's component checkbox. Other desktop editions offer component settings before showing the downloaded package. Use **Help → Optional components** to change your choice later. Disabling removes the installed desktop component code while keeping projects.
 
 Click **Short Form** beside Text to open the workspace. Select a clip on the timeline before applying clip tools. Generated overlays and templates are added at the playhead. Edits are undoable and saved with the project.
 
@@ -90,7 +90,13 @@ Tracking uses local texture matching and needs review for occlusion, rapid movem
 
 The editor checks the [latest stable GitHub release](https://github.com/NotThatRandomGuy/socrates-video-pro/releases/latest) in the background after startup. A quiet **Update available** button lets you choose when to read the news. Connection failures leave editing available. Background checks fetch release information only.
 
-**Update Now** lets desktop users choose a download location. The updater verifies the package against the release checksum list and its signature using the public certificate bundled with the app. Windows downloads also have their embedded signature checked. Installation is a separate choice. Save your work and finish playback, recording, or export before opening the Windows installer. The updater keeps the editor running.
+**Update Now** lets desktop users choose a download location. The updater verifies the package against the release checksum list and its signature using the public certificate bundled with the app. Windows downloads also have their embedded signature checked. Download and file verification show their current stage, percentage, and byte counts. A connection that stops responding times out with a retry message, and cancelled or failed transfers remove their temporary files.
+
+Installation is a separate choice. **Keep editing** leaves a verified download ready for later, including after restarting or going offline. Reopen it using **Update downloaded** or **Help → Downloaded update**. The file is checked again before use. A newer available release takes priority over an older cached download.
+
+For Windows setup, save your project and finish playback, recording, or export. Choose **Open installer…**, then explicitly confirm **Open installer and close editor**. The updater saves a recovery checkpoint, starts the installer, and closes the editor only after Windows acknowledges the new process. This lets setup replace the old files. A failed checkpoint or launch leaves the editor open and the download available to retry. Setup has its own optional Short Form Studio checkbox.
+
+**Upgrading from 1.3.0 or earlier:** the updater fix cannot repair the copy already running. If its update stalls, save your project, close the editor, and run the downloaded installer yourself, or download the 1.3.2 installer from Releases. The corrected flow is available once 1.3.2 is installed.
 
 For portable Windows and Linux AppImage, finish editing, close the old application, and replace or launch the verified download yourself. Keep the portable app's adjacent data folder. Debian packages come with package-manager guidance. Mac downloads match Intel or Apple silicon and include disk-image installation guidance. Your existing edition and projects remain available while you decide.
 
@@ -100,7 +106,7 @@ Hosted web editions check whether that site has deployed a newer version before 
 
 ## Opening older projects
 
-Projects from 1.0.0, 1.1.0, 1.2.0, 1.2.5, and 1.2.10 have regression coverage for reopening, saving, and preserving their stored fields. Extra metadata is retained. Invalid files leave the current project and undo history intact.
+Projects from 1.0.0, 1.1.0, 1.2.0, 1.2.5, 1.2.10, and 1.3.0 have regression coverage for reopening, saving, and preserving their stored fields. Extra metadata is retained. Invalid files leave the current project and undo history intact.
 
 Version 1.0.0 stored LUT filenames without the contents of the .cube files. The editor keeps those names and identifies missing lookup files. Reimport the original .cube files to restore those looks when their contents are unavailable. Continue to keep original video, audio, and images alongside your project files.
 
@@ -195,7 +201,7 @@ npm run build:linux # Linux x64 AppImage and Debian package in dist
 npm run build:mac   # macOS disk image for the build machine’s architecture
 ```
 
-Build on the target operating system. The Mac release builds on separate Apple silicon and Intel machines. Dependency versions are pinned in `package-lock.json`. The desktop renderer is sandboxed, has no Node access, and requests permission for recording. The Windows installer supports per-user installation and directory selection. See [Electron security](https://www.electronjs.org/docs/latest/tutorial/security) for the underlying platform documentation.
+Build on the target operating system. The Mac release builds on separate Apple silicon and Intel machines. Dependency versions are pinned in `package-lock.json`; the 1.3.2 dependency audit includes patched command-launch and filename-matching tools. The desktop renderer is sandboxed, has no Node access, and requests permission for recording. The Windows installer supports per-user installation and directory selection. See [Electron security](https://www.electronjs.org/docs/latest/tutorial/security) for the underlying platform documentation.
 
 The [release workflow](.github/workflows/release.yml) tests and packages Windows, Linux, and both Mac architectures on pushes to `main`, pull requests, and manual runs. A version tag creates a **draft** release after all four native jobs pass. The maintainer builds signed Windows packages locally, stages the draft files with `node scripts/release.mjs stage`, signs the manifest with `powershell -File scripts/sign-manifest.ps1`, and publishes with `node scripts/release.mjs publish`. Publishing verifies signatures, checksums, the tag, and successful release checks. Binaries are release assets rather than Git source files.
 
@@ -223,6 +229,8 @@ node tests/version120.mjs # linked edits, media undo, recovery, fractional rates
 node tests/version125.mjs # startup, tutorial, downloaded project round trips and damaged files
 node tests/compatibility.mjs # projects generated with each earlier release
 node tests/updates.mjs       # release versions, signatures, preferences, offline checks
+node tests/update-transfer.mjs # corrupt transfers, cancellation, cleanup, hashing and installer launch
+node tests/updater-ui.mjs    # download progress, deferred installation, offline retry and late cancellation
 node tests/shortform.mjs     # consent, short-form tools, tracking, ramps, masks and tutorial clarity
 node tests/screenshot.mjs # renders a populated project → tests/screenshot.png
 ```

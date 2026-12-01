@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export async function launch({ port = 0, debugPort = 0, fileProtocol = false } = {}) {
+export async function launch({ port = 0, debugPort = 0, fileProtocol = false, initialScript = '' } = {}) {
   const ROOT = path.resolve(import.meta.dirname, '..');
   const server = createEditorServer().listen(port, '127.0.0.1');
   await new Promise((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });
@@ -13,9 +13,10 @@ export async function launch({ port = 0, debugPort = 0, fileProtocol = false } =
   const chromePath = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(p => fs.existsSync(p));
   if (!chromePath) throw new Error('Chrome not found');
   const userDir = fs.mkdtempSync(path.join(ROOT, 'tests', '.chrome-profile-'));
-  const chrome = spawn(chromePath, ['--headless=new', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${userDir}`, '--no-first-run', '--window-size=1600,1000', 'about:blank'], { stdio: 'ignore' });
+  const chrome = spawn(chromePath, ['--headless=new', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${userDir}`, '--no-first-run', '--window-size=1600,1000', 'about:blank'], { stdio: ['ignore','ignore','pipe'] });
+  let startupError='';chrome.stderr.on('data',chunk=>{startupError=(startupError+chunk).slice(-4000);});
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-  async function getWs() { for (let i = 0; i < 60; i++) { try { if (!debugPort) debugPort = +fs.readFileSync(path.join(userDir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; const r = await fetch(`http://127.0.0.1:${debugPort}/json`, { signal: AbortSignal.timeout(1500) }); const list = await r.json(); const page = list.find(t => t.type === 'page'); if (page) return page.webSocketDebuggerUrl; } catch (e) { } await sleep(250); } chrome.kill(); server.close(); throw new Error('Chrome did not start'); }
+  async function getWs() { for (let i = 0; i < 180; i++) { if (chrome.exitCode !== null || chrome.signalCode) break; try { if (!debugPort) debugPort = +fs.readFileSync(path.join(userDir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; const r = await fetch(`http://127.0.0.1:${debugPort}/json`, { signal: AbortSignal.timeout(1500) }); const list = await r.json(); const page = list.find(t => t.type === 'page'); if (page) return page.webSocketDebuggerUrl; } catch (e) { } await sleep(250); } chrome.kill(); server.close(); throw new Error('Chrome did not start: '+startupError); }
   let id = 0; const pending = new Map(); const logs = []; const errors = [];
   const ws = new WebSocket(await getWs()); await new Promise(r => ws.onopen = r);
   ws.onmessage = (ev) => { const m = JSON.parse(ev.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } else if (m.method === 'Runtime.consoleAPICalled') { const txt = m.params.args.map(a => a.value ?? a.description ?? '').join(' '); logs.push(`[${m.params.type}] ${txt}`); if (m.params.type === 'error') errors.push(txt); } else if (m.method === 'Runtime.exceptionThrown') { const d = m.params.exceptionDetails; errors.push(`EXCEPTION: ${d.exception?.description || d.text} @ ${d.url}:${d.lineNumber}`); } };
@@ -24,6 +25,7 @@ export async function launch({ port = 0, debugPort = 0, fileProtocol = false } =
   await send('Runtime.enable'); await send('Page.enable');
   const url = fileProtocol ? pathToFileURL(path.join(ROOT, 'index.html')).href : `http://127.0.0.1:${port}/index.html`;
   await send('Page.addScriptToEvaluateOnNewDocument', {source:"try { localStorage.setItem('socrates-short-form-component',JSON.stringify({enabled:false,decided:true})); localStorage.setItem('socrates-update-preferences',JSON.stringify({enabled:false})); } catch {}"});
+  if(initialScript) await send('Page.addScriptToEvaluateOnNewDocument',{source:initialScript});
   await send('Page.navigate', { url });
   const bootDeadline = Date.now() + 30000;
   while (!await evalJs("typeof Cmd === 'object' && document.body && !document.body.classList.contains('booting') && !document.body.classList.contains('setting-up')")) {

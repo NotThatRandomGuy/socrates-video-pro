@@ -7,6 +7,7 @@ import {launch} from './harness.mjs';
 const require=createRequire(import.meta.url),Core=require('../js/core/update-core.js');
 const {register,kindFor,verifyManifest}=require('../desktop/updates.cjs');
 assert(Core.newer('1.2.10','1.2.5'));assert(!Core.newer('1.2.5','1.2.10'));
+assert.equal(Core.release({tag_name:'v9.0.0',html_url:Core.repo+'/releases/tag/v9.0.0',assets:[null,{},false]}).assets.length,0);
 assert(!Core.parts('1.2.11-beta'));assert(!Core.parts('1.02.10'));
 for(const [os,arch,env,expected] of [['win32','x64',{},'setup'],['win32','x64',{PORTABLE_EXECUTABLE_DIR:'x'},'portable'],['linux','x64',{},'deb'],['linux','x64',{APPIMAGE:'x'},'appimage'],['darwin','arm64',{},'arm64'],['darwin','x64',{},'x64'],['linux','arm64',{},null]])assert.equal(kindFor(os,arch,env),expected);
 const manifest=fs.readFileSync('tests/fixtures/1.2.5-SHA256SUMS.txt'),signature=fs.readFileSync('tests/fixtures/1.2.5-SHA256SUMS.txt.sig'),cert=fs.readFileSync('signing/release-signing.cer');
