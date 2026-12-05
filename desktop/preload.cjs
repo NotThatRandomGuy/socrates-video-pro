@@ -14,3 +14,12 @@ contextBridge.exposeInMainWorld('desktopUpdates',{
 contextBridge.exposeInMainWorld('desktopComponents',{
  info:()=>ipcRenderer.invoke('components:info'),set:enabled=>ipcRenderer.invoke('components:set',enabled),source:()=>ipcRenderer.invoke('components:source')
 });
+
+contextBridge.exposeInMainWorld('desktopConverter',{
+ info:()=>ipcRenderer.invoke('converter:info'),
+ select:kind=>ipcRenderer.invoke('converter:select',kind),
+ start:options=>ipcRenderer.invoke('converter:start',options),
+ status:()=>ipcRenderer.invoke('converter:status'),
+ cancel:()=>ipcRenderer.invoke('converter:cancel'),
+ reveal:()=>ipcRenderer.invoke('converter:reveal')
+});

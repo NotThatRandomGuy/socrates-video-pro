@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.3.6 — 2026-12-05
+
+### Major Updates
+
+- Added built-in offline audio, video, and image converters to Windows, Linux, and macOS. Every requested format can be converted into every other format in its category, including HEIC images.
+- Version 1.3.2 is the final supported web release. New releases provide desktop packages only; the final web download remains available on the 1.3.2 release page.
+
+### Minor Updates
+
+- Added a Convert toolbar button and File menu entry, quality choices, progress, cancellation, and a shortcut to show the finished file.
+- Conversions can continue while you edit. Reopen the converter to follow progress or find the result. Originals and existing outputs stay intact if a job is cancelled or fails.
+- Bundled platform-specific FFmpeg and ImageMagick engines, licenses, and build information for offline conversion.
+- Added real-file tests for all 177 requested format pairs, converter controls, file protection, cancellation, and recovery storage. Packaged desktop checks now encode and reopen a HEIC image.
+- Updated the desktop runtime and packaging dependencies.
+
+### Bug Fixes
+
+- Fixed recovery-storage transactions that could wait forever after an abort. Failed database opens can be retried, and connections close cleanly when the database version changes.
+- Fixed media renames, tag edits, and imported color lookup files not marking the project as unsaved.
+- Protect active conversions from closing or quitting without a choice, and prevent update installation from interrupting a conversion.
+- Preserve original files when output points to the same file, including filesystem links, and remove unfinished conversion files after cancellation or failure.
+- Preserve anamorphic video display proportions, handle silent video inputs, constrain incompatible audio layouts, and retain tiny or odd image dimensions and edge colors in HEIC output.
+- Updated vulnerable command-launch and archive dependencies used by desktop packaging.
+
+
 ## 1.3.2 — 2026-12-01
 
 ### Major Updates

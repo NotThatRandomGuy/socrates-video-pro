@@ -45,7 +45,7 @@ function atomicJSON(file, data) {
   try {fs.writeFileSync(temp, JSON.stringify(data)); fs.renameSync(temp, file);}
   finally {fs.rmSync(temp, {force:true});}
 }
-function register({app, ipcMain, dialog, shell, getWindow, startInstaller = launchInstaller}) {
+function register({app, ipcMain, dialog, shell, getWindow, startInstaller = launchInstaller, isBusy = () => false}) {
   const entry = require('node:url').pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
   const prefsPath = path.join(app.getPath('userData'), 'update-preferences.json');
   const readyPath = path.join(app.getPath('userData'), 'downloaded-update.json');
@@ -109,6 +109,7 @@ function register({app, ipcMain, dialog, shell, getWindow, startInstaller = laun
     });
   }
   async function safeToInstall(signal) {
+    if(isBusy())throw Error('Please finish or cancel your file conversion before opening the installer');
     const win = getWindow();
     if (!win || win.isDestroyed()) throw Error('Please reopen the editor to continue');
     if (await abortable(win.webContents.executeJavaScript('state.dirty || !!state.exporting || state.playing || Recorder.recording'), signal)) {

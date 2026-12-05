@@ -16,7 +16,7 @@ const smoke = process.argv.includes('--smoke-test');
 const isMac = process.platform === 'darwin';
 if (process.platform === 'win32') app.setAppUserModelId('io.github.notthatrandomguy.socrates-video-pro');
 if (smoke) { app.setPath('userData', path.join(app.getPath('temp'), 'socrates-smoke-' + process.pid)); app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); }
-let win;
+let win,converter;
 function supportsMacSystemAudio() {
   const [major, minor] = process.getSystemVersion().split('.').map(Number);
   return major > 14 || (major === 14 && minor >= 2);
@@ -38,6 +38,12 @@ function editMenuItem(label, accelerator, key, nativeAction) {
 async function createWindow() {
   const entry = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
   win = new BrowserWindow({ width: 1600, height: 1000, minWidth: 1000, minHeight: 700, show: !smoke, backgroundColor: '#10131b', icon: path.join(__dirname, '..', 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png'), webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, preload: path.join(__dirname,'preload.cjs') } });
+  win.on('close',event=>{
+    if(!converter?.busy())return;
+    event.preventDefault();
+    const answer=dialog.showMessageBoxSync(win,{type:'question',buttons:['Keep converting','Cancel conversion and close'],defaultId:0,cancelId:0,message:'A file conversion is still running.',detail:'You can keep editing while it finishes. Closing now will cancel it and remove the unfinished output.'});
+    if(answer===1)converter.cancel().then(()=>win?.close()).catch(error=>console.error(error));
+  });
   win.on('closed', () => { win = null; });
   if (isMac) {
     // Leave Command-M available for the editor's Export command.
@@ -82,12 +88,19 @@ async function createWindow() {
         const verifier=path.join(process.resourcesPath,'app.asar.unpacked','desktop','verify-update.ps1');
         if(!fs.existsSync(verifier))throw Error('Packaged Windows update verifier missing');
       }
+      const {convert}=require('./conversion-engine.cjs');
+      const sample=path.join(app.getPath('userData'),'converter-input.png'),converted=path.join(app.getPath('userData'),'converter-output.heic');
+      fs.writeFileSync(sample,require('electron').nativeImage.createFromPath(path.join(__dirname,'..','assets','icon.png')).resize({width:32,height:32}).toPNG());
+      await convert({engines:converter.engines,input:sample,output:converted,kind:'image',format:'heic'});
+      await convert({engines:converter.engines,input:converted,output:converted+'.png',kind:'image',format:'png'});
       const result = await win.webContents.executeJavaScript(`(async () => {
         if (document.body.classList.contains('booting')) throw Error('Boot failed');
         if (typeof require !== 'undefined') throw Error('Renderer Node integration enabled');
         if (!document.querySelector('.welcome') || !document.querySelector('.welcome-tutorial')) throw Error('Welcome screen missing');
         const componentInfo=await window.desktopComponents.info();
         if(componentInfo.enabled || !componentInfo.decided) throw Error('Base-only component state failed');
+        if (!window.desktopConverter || !(await desktopConverter.info()).formats.image.includes('heic')) throw Error('Converter bridge failed');
+        if (!document.getElementById('btnConvert')) throw Error('Converter button missing');
         if (!window.desktopUpdates || typeof require !== 'undefined') throw Error('Update bridge or sandbox failed');
         const updateInfo=await window.desktopUpdates.info();
         if(updateInfo.version!==APP_VERSION) throw Error('Updater version mismatch');
@@ -120,9 +133,16 @@ async function createWindow() {
 }
 app.whenReady().then(() => {
   require('./components.cjs').register({app,ipcMain,dialog,getWindow:()=>win,smoke});
-  require('./updates.cjs').register({app,ipcMain,dialog,shell,getWindow:()=>win});
+  converter=require('./converter.cjs').register({app,ipcMain,dialog,shell,getWindow:()=>win});
+  require('./updates.cjs').register({app,ipcMain,dialog,shell,getWindow:()=>win,isBusy:converter.busy});
   return createWindow();
 }).catch(error => { console.error(error); app.exit(1); });
+app.on('before-quit',event=>{
+  if(!converter?.busy())return;
+  event.preventDefault();
+  const answer=dialog.showMessageBoxSync(win,{type:'question',buttons:['Keep converting','Cancel conversion and quit'],defaultId:0,cancelId:0,message:'A file conversion is still running.',detail:'You can keep the editor open while it finishes, or cancel the unfinished conversion before quitting.'});
+  if(answer===1)converter.cancel().then(()=>app.quit()).catch(error=>console.error(error));
+});
 app.on('activate', () => {
   if (app.isReady() && !win) createWindow().catch(error => { console.error(error); app.exit(1); });
 });

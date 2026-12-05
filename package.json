@@ -1,7 +1,7 @@
 {
   "name": "socrates-video-pro",
-  "version": "1.3.2",
-  "description": "A local video editing studio for the web, Windows, Linux, and macOS",
+  "version": "1.3.6",
+  "description": "A local video editing and media conversion studio for Windows, Linux, and macOS",
   "author": "NotThatRandomGuy",
   "license": "GPL-3.0-only",
   "private": true,
@@ -16,22 +16,42 @@
     "check": "node scripts/check.mjs",
     "test": "node scripts/test.mjs",
     "build:web": "node scripts/build-web.mjs",
-    "build:win": "electron-builder --win nsis portable --x64 --publish never",
-    "build:linux": "electron-builder --linux AppImage deb --x64 --publish never",
+    "build:win": "npm run prepare:converters && electron-builder --win nsis portable --x64 --publish never",
+    "build:linux": "npm run prepare:converters && electron-builder --linux AppImage deb --x64 --publish never",
     "build:win:signed": "node scripts/build-signed.cjs",
-    "build:mac": "electron-builder --mac dmg --publish never"
+    "build:mac": "npm run prepare:converters && electron-builder --mac dmg --publish never",
+    "prepare:converters": "node scripts/prepare-converters.mjs",
+    "prestart": "npm run prepare:converters"
   },
   "overrides": {
     "minimatch@>=7 <11.0.10": "11.0.10",
-    "cross-spawn@>=7 <7.1.0": "7.1.0"
+    "cross-spawn@>=7 <7.1.1": "7.1.1",
+    "tar@<8.1.3": "8.1.3",
+    "@electron/asar": "4.3.2",
+    "glob@>=9 <14.0.6": "14.0.6"
   },
   "devDependencies": {
-    "electron": "44.10.2",
-    "electron-builder": "26.18.0"
+    "@imagemagick/magick-wasm": "0.0.46",
+    "@seankit/ffmpeg": "9.0.2",
+    "@seankit/ffprobe": "9.0.2",
+    "electron": "44.12.1",
+    "electron-builder": "26.18.1"
   },
   "build": {
-    "extraResources": [{"from":"components/short-form","to":"short-form-payload"}],
-    "asarUnpack": ["desktop/verify-update.ps1"],
+    "extraResources": [
+      {
+        "from": "components/short-form",
+        "to": "short-form-payload"
+      },
+      {
+        "from": "dist/converter",
+        "to": "converter"
+      }
+    ],
+    "asarUnpack": [
+      "desktop/verify-update.ps1",
+      "desktop/image-worker.cjs"
+    ],
     "appId": "io.github.notthatrandomguy.socrates-video-pro",
     "productName": "Socrates Video Pro",
     "directories": {
@@ -46,7 +66,8 @@
       "signing/release-signing.cer",
       "LICENSE",
       "package.json",
-      "CHANGELOG.md"
+      "CHANGELOG.md",
+      "CONVERTER-NOTICES.md"
     ],
     "win": {
       "target": [
@@ -111,7 +132,8 @@
         "NSMicrophoneUsageDescription": "Use the microphone for voice-over, webcam, or screen recording.",
         "NSAudioCaptureUsageDescription": "Include system audio when you choose screen recording."
       }
-    }
+    },
+    "beforePack": "scripts/verify-build-platform.cjs"
   },
   "desktopName": "socrates-video-pro.desktop"
 }

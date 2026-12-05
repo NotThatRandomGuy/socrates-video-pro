@@ -5,7 +5,7 @@
 
 (async function main() {
   const $ = U.$;
-  UI.init(); Preview.init(); Timeline.init(); Inspector.init(); Project.init();
+  UI.init(); Converter.init(); Preview.init(); Timeline.init(); Inspector.init(); Project.init();
 
   /* ---- transport ---- */
   const playBtn = $('#btnPlay');

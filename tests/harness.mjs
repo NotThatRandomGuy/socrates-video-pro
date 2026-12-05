@@ -14,6 +14,7 @@ export async function launch({ port = 0, debugPort = 0, fileProtocol = false, in
   if (!chromePath) throw new Error('Chrome not found');
   const userDir = fs.mkdtempSync(path.join(ROOT, 'tests', '.chrome-profile-'));
   const chrome = spawn(chromePath, ['--headless=new', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${userDir}`, '--no-first-run', '--window-size=1600,1000', 'about:blank'], { stdio: ['ignore','ignore','pipe'] });
+  process.once('exit',()=>{chrome.kill();server.close();});
   let startupError='';chrome.stderr.on('data',chunk=>{startupError=(startupError+chunk).slice(-4000);});
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   async function getWs() { for (let i = 0; i < 180; i++) { if (chrome.exitCode !== null || chrome.signalCode) break; try { if (!debugPort) debugPort = +fs.readFileSync(path.join(userDir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; const r = await fetch(`http://127.0.0.1:${debugPort}/json`, { signal: AbortSignal.timeout(1500) }); const list = await r.json(); const page = list.find(t => t.type === 'page'); if (page) return page.webSocketDebuggerUrl; } catch (e) { } await sleep(250); } chrome.kill(); server.close(); throw new Error('Chrome did not start: '+startupError); }

@@ -9,14 +9,14 @@ const DB = (() => {
   const open = () => dbp || (dbp = new Promise((res, rej) => {
     const r = indexedDB.open('veditor_pro', 2);
     r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('files')) d.createObjectStore('files'); if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv'); };
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-  }));
-  const tx = async (store, mode, fn) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction(store, mode); const req = fn(t.objectStore(store)); t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error); }); };
+    r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); dbp = null; }; res(r.result); }; r.onerror = () => { dbp = null; rej(r.error); };
+  }).catch(error => { dbp = null; throw error; }));
+  const tx = async (store, mode, fn) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction(store, mode); const req = fn(t.objectStore(store)); t.oncomplete = () => res(req && req.result); t.onerror = t.onabort = () => rej(t.error || Error('Recovery storage transaction was aborted')); }); };
   return {
     putFile: (id, rec) => tx('files', 'readwrite', s => s.put(rec, id)).catch(e => console.warn('idb put', e)),
     getFile: (id) => tx('files', 'readonly', s => s.get(id)),
     delFile: (id) => tx('files', 'readwrite', s => s.delete(id)).catch(() => { }),
-    allFiles: async () => { const d = await open(); return new Promise((res) => { const out = []; const c = d.transaction('files').objectStore('files').openCursor(); c.onsuccess = () => { const cur = c.result; if (cur) { out.push({ id: cur.key, ...cur.value }); cur.continue(); } else res(out); }; c.onerror = () => res(out); }); },
+    allFiles: async () => { const d = await open(); return new Promise((res) => { const out = []; const t = d.transaction('files'); t.onabort = t.onerror = () => res(out); const c = t.objectStore('files').openCursor(); c.onsuccess = () => { const cur = c.result; if (cur) { out.push({ id: cur.key, ...cur.value }); cur.continue(); } else res(out); }; c.onerror = () => res(out); }); },
     set: (k, v) => tx('kv', 'readwrite', s => s.put(v, k)).catch(e => console.warn('idb set', e)),
     get: (k) => tx('kv', 'readonly', s => s.get(k)).catch(() => null),
     clearAll: async () => { await tx('files', 'readwrite', s => s.clear()); await tx('kv', 'readwrite', s => s.clear()); },

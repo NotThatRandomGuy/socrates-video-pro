@@ -14,6 +14,7 @@ const Startup = (() => {
     ['Save and reopen', 'Save downloads a project file containing your edit, animation, crop, looks, and master mix. Keep original media alongside it. Open Existing Project restores the edit. The welcome screen can continue your recovered session. Browser recovery storage may be cleared, so save a project file as your backup.', '#btnSave'],
     ['Export and keep exploring', 'Export creates MP4 or WebM with size, frame rate, quality, and In/Out range controls. File also exports PNG frames and WAV audio. Help has keyboard shortcuts, this tutorial, and the welcome screen.', '#btnExport']
   ];
+  if(window.desktopConverter)steps.splice(steps.length-1,0,['Convert your media','Convert opens the audio, video, and image converters. Choose a source file, output format, quality, and a separate destination. Keep editing lets conversion finish in the background; reopen Convert to see progress or show the result. This does not change your timeline.','#btnConvert']);
   function close() { active?.abort(); active = null; document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight')); }
   async function tutorial() {
     close(); Player.pause();

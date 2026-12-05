@@ -223,3 +223,14 @@ body:has(.tour-highlight) .modal-back { background: #05091233; backdrop-filter: 
 .sf-field { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:8px 0; }
 .sf-field input,.sf-field select { max-width:190px; min-width:0; }
 .sf-source-canvas { width:100%; height:auto; cursor:crosshair; display:block; }
+
+/* Desktop converter */
+.converter-panel {display:grid;gap:12px;line-height:1.5}
+.converter-panel p {margin:0}
+.converter-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.converter-grid label {display:grid;gap:6px}
+.converter-grid select {width:100%;min-width:0;padding:8px}
+.converter-source {overflow-wrap:anywhere;color:var(--accent)}
+.converter-actions {display:flex;flex-wrap:wrap;gap:8px}
+.converter-panel progress {width:100%;height:12px}
+.converter-panel .muted {font-size:12px;opacity:.75}

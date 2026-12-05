@@ -6,3 +6,5 @@ tests/*.log
 SocratesVideoPro-data/
 *.vep.json
 *.log
+
+tests/.converter-*/

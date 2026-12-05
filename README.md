@@ -1,6 +1,8 @@
 # Socrates Video Pro
 
-A local, multitrack video editor for the web, Windows, Linux, and macOS. Edit, animate, mix, and export on your own machine. The browser app has no runtime dependencies or build step; the desktop apps bundle Chromium with Electron. See the [1.3.2 changelog](CHANGELOG.md).
+A local, multitrack video editor and file converter for Windows, Linux, and macOS. Edit, animate, mix, convert, and export on your own machine. Desktop apps bundle the editing runtime and offline conversion engines. See the [1.3.6 changelog](CHANGELOG.md).
+
+**Web support ended with version 1.3.2.** Version 1.3.6 and future releases are desktop-only. The final supported web ZIP remains available in the [1.3.2 release](https://github.com/NotThatRandomGuy/socrates-video-pro/releases/tag/v1.3.2). It continues to run locally, but receives no further web updates or converter features. Its updater may show newer desktop releases; use the 1.3.2 link for the final web download.
 
 ![Socrates Video Pro workspace](tests/screenshot.png)
 
@@ -10,15 +12,14 @@ Download the latest files from [Releases](https://github.com/NotThatRandomGuy/so
 
 | Download | How to use it |
 | --- | --- |
-| `Socrates-Video-Pro-1.3.2-Setup-x64.exe` | Windows 10/11, 64-bit. Run the installer, choose a folder, and launch from Start or the desktop shortcut. Uninstall through Windows Settings. |
-| `Socrates-Video-Pro-1.3.2-Portable-x64.exe` | Place in a writable folder and run. No installation is required. Recovery and media cache live in the adjacent `SocratesVideoPro-data` folder; keep that folder with the executable when moving it. |
-| `Socrates-Video-Pro-1.3.2-Linux-x86_64.AppImage` | Linux x86-64, Ubuntu 22.04 or compatible. Make executable and launch; instructions below. |
-| `Socrates-Video-Pro-1.3.2-Linux-amd64.deb` | Debian/Ubuntu x86-64. Install with the system package manager; instructions below. |
-| `Socrates-Video-Pro-1.3.2-macOS-arm64.dmg` | macOS 13 or later on Apple silicon (M-series). Open the disk image and drag the app to Applications. |
-| `Socrates-Video-Pro-1.3.2-macOS-x64.dmg` | macOS 13 or later on an Intel Mac. Open the disk image and drag the app to Applications. |
-| `Socrates-Video-Pro-Web.zip` | Extract and open `index.html` in current Chrome or Edge. You can also serve the extracted files from any static web host. |
+| `Socrates-Video-Pro-1.3.6-Setup-x64.exe` | Windows 10/11, 64-bit. Run the installer, choose a folder, and launch from Start or the desktop shortcut. Uninstall through Windows Settings. |
+| `Socrates-Video-Pro-1.3.6-Portable-x64.exe` | Place in a writable folder and run. No installation is required. Recovery and media cache live in the adjacent `SocratesVideoPro-data` folder; keep that folder with the executable when moving it. |
+| `Socrates-Video-Pro-1.3.6-Linux-x86_64.AppImage` | Linux x86-64, Ubuntu 22.04 or compatible. Make executable and launch; instructions below. |
+| `Socrates-Video-Pro-1.3.6-Linux-amd64.deb` | Debian/Ubuntu x86-64. Install with the system package manager; instructions below. |
+| `Socrates-Video-Pro-1.3.6-macOS-arm64.dmg` | macOS 13 or later on Apple silicon (M-series). Open the disk image and drag the app to Applications. |
+| `Socrates-Video-Pro-1.3.6-macOS-x64.dmg` | macOS 13 or later on an Intel Mac. Open the disk image and drag the app to Applications. |
 
-Windows executables are signed locally with a **self-signed** certificate attributed to NotThatRandomGuy. Windows can still show an unknown-publisher warning. The public certificate is included; its non-exportable private key stays on the signing machine. All release downloads are covered by a locally signed checksum list, including the Mac disk images, Linux packages, and web ZIP. See verification below.
+Windows executables are signed locally with a **self-signed** certificate attributed to NotThatRandomGuy. Windows can still show an unknown-publisher warning. The public certificate is included; its non-exportable private key stays on the signing machine. All release downloads are covered by a locally signed checksum list, including the Mac disk images, and Linux packages. See verification below.
 
 ### macOS installation
 
@@ -35,21 +36,21 @@ Allow camera, microphone, or screen recording in **Privacy & Security** when pro
 For AppImage:
 
 ```sh
-chmod +x Socrates-Video-Pro-1.3.2-Linux-x86_64.AppImage
-./Socrates-Video-Pro-1.3.2-Linux-x86_64.AppImage
+chmod +x Socrates-Video-Pro-1.3.6-Linux-x86_64.AppImage
+./Socrates-Video-Pro-1.3.6-Linux-x86_64.AppImage
 ```
 
 If your distribution lacks AppImage's FUSE support, extract and run instead:
 
 ```sh
-./Socrates-Video-Pro-1.3.2-Linux-x86_64.AppImage --appimage-extract
+./Socrates-Video-Pro-1.3.6-Linux-x86_64.AppImage --appimage-extract
 ./squashfs-root/AppRun
 ```
 
 For Debian/Ubuntu:
 
 ```sh
-sudo apt install ./Socrates-Video-Pro-1.3.2-Linux-amd64.deb
+sudo apt install ./Socrates-Video-Pro-1.3.6-Linux-amd64.deb
 socrates-video-pro
 # To uninstall:
 sudo apt remove socrates-video-pro
@@ -57,7 +58,29 @@ sudo apt remove socrates-video-pro
 
 Linux keeps recovery and media cache in your user configuration directory (normally `~/.config/Socrates Video Pro`). Launch as your normal user. The AppImage requires working unprivileged user namespaces; if your distribution restricts them, use the Debian package with its installed sandbox helper. The app keeps Chromium's sandbox enabled. Wayland screen capture needs a working PipeWire desktop portal. Linux screen recording supports video and microphone capture; system-audio loopback is not provided by this desktop integration. Camera, microphone, codecs, and GPU support depend on your distribution and hardware.
 
-To run the source in a browser, download or clone this repository and open `index.html`. Alternatively, with Node.js 24 installed, run `node scripts/serve.mjs` and open [localhost:8765](http://localhost:8765). Recording requires a secure context: HTTPS, localhost, or the desktop app. Support for file-based recording depends on your browser.
+For development, Node.js 24 and `npm start` launch the desktop app. The renderer's static files can still be served for automated UI tests, but this is not a supported 1.3.6 web client.
+
+## Audio, video, and image conversion
+
+Click **Convert** beside Export, or choose **File → Convert audio, video, or image**. Choose Audio, Video, or Image, select a file, choose an output format and quality, then choose where to save it. Every format in each row can be read and converted into every other format in that row.
+
+| Converter | Input and output formats |
+| --- | --- |
+| Audio | MP3, WAV, FLAC, AAC, OGG (Vorbis), M4A (AAC), WMA, Opus |
+| Video | MP4, MKV, AVI, MOV, WebM, WMV, MPEG |
+| Image | PNG, JPEG (also .jpg), WebP, BMP, TIFF (also .tif), ICO, GIF, HEIC (also .heif) |
+
+Converters run locally using bundled FFmpeg 9.0.2 and ImageMagick 7.1.2-35 / magick-wasm 0.0.46. They need no internet connection, extra installation, account, or upload. Originals are protected, including links pointing to the same file. Conversion writes a temporary output in the destination folder and replaces the destination only after success. Cancelling or a failed conversion preserves any existing output.
+
+Progress and cancellation are available while working. **Keep editing** closes the converter panel while the job continues; reopen Convert to see its progress or reveal the finished file. One conversion runs at a time. New jobs wait for editing exports and recordings to finish. Closing or quitting during conversion asks whether to keep it running or cancel it; the updater also waits for it to finish.
+
+Audio converts the first audio track. Video converts the first video track and, when present, the first audio track; it omits subtitles, attachments, chapters, and extra tracks. MP4/MKV/MOV use H.264 and AAC; WebM uses VP9 and Opus; AVI uses MPEG-4 and MP3; WMV uses WMV2 and WMA; MPEG uses MPEG-2 and MP2 at 25 fps. Video output uses square pixels and even dimensions; anamorphic display proportions are retained. WMA and video audio are stereo; Opus uses 48 kHz.
+
+Image conversion uses the first frame/page of animated or multipage inputs. JPEG, BMP, and HEIC flatten transparency onto white; other formats retain alpha where supported. Large icons fit within 256 × 256 pixels. Orientation is applied and images use sRGB. Image inputs are limited to 256 MB, 60 megapixels, and 16,000 pixels per side. HEIC output contains a real HEVC still image, including valid cropping for odd or tiny dimensions. Lossy formats can reduce quality; converting to a lossless format cannot restore detail already lost.
+
+A container's extension does not guarantee its internal codec is supported. Damaged, encrypted, or unsupported streams fail with a message and leave the original intact. Converters create files; they do not replace the editor's timeline export or automatically import the result. Convert media to editor-friendly MP4, WAV, PNG, or JPEG when its original format cannot play in the editor.
+
+See [converter engine notices and sources](CONVERTER-NOTICES.md) for third-party licensing and build information.
 
 ## Optional Short Form Studio
 
@@ -96,17 +119,17 @@ Installation is a separate choice. **Keep editing** leaves a verified download r
 
 For Windows setup, save your project and finish playback, recording, or export. Choose **Open installer…**, then explicitly confirm **Open installer and close editor**. The updater saves a recovery checkpoint, starts the installer, and closes the editor only after Windows acknowledges the new process. This lets setup replace the old files. A failed checkpoint or launch leaves the editor open and the download available to retry. Setup has its own optional Short Form Studio checkbox.
 
-**Upgrading from 1.3.0 or earlier:** the updater fix cannot repair the copy already running. If its update stalls, save your project, close the editor, and run the downloaded installer yourself, or download the 1.3.2 installer from Releases. The corrected flow is available once 1.3.2 is installed.
+**Upgrading from 1.3.0 or earlier:** the updater fix cannot repair the copy already running. If its update stalls, save your project, close the editor, and run the downloaded installer yourself, or download the current installer from Releases. The corrected flow has been available since 1.3.2.
 
 For portable Windows and Linux AppImage, finish editing, close the old application, and replace or launch the verified download yourself. Keep the portable app's adjacent data folder. Debian packages come with package-manager guidance. Mac downloads match Intel or Apple silicon and include disk-image installation guidance. Your existing edition and projects remain available while you decide.
 
 Choose **Remind Me Later** for an hour, a day, or a week. **Skip This Update** suppresses that release. **Don’t notify me about future updates** disables background checks. These preferences survive upgrades in the desktop app's user data folder. Use **Help → Check for updates** manually or **Help → Update settings** to re-enable checks. Closing an update message dismisses that release's notification, and Help can open it again.
 
-Hosted web editions check whether that site has deployed a newer version before offering to reload. Save your project first. For a downloaded web archive, download and extract the new archive separately, then reopen your project there. Web notification preferences are stored in the browser profile.
+In the final 1.3.2 web edition, hosted deployments check whether that site has deployed a newer version before offering to reload. Save your project first. For a downloaded web archive, download and extract the new archive separately, then reopen your project there. Web notification preferences are stored in the browser profile.
 
 ## Opening older projects
 
-Projects from 1.0.0, 1.1.0, 1.2.0, 1.2.5, 1.2.10, and 1.3.0 have regression coverage for reopening, saving, and preserving their stored fields. Extra metadata is retained. Invalid files leave the current project and undo history intact.
+Projects from 1.0.0, 1.1.0, 1.2.0, 1.2.5, 1.2.10, 1.3.0, and 1.3.2 have regression coverage for reopening, saving, and preserving their stored fields. Extra metadata is retained. Invalid files leave the current project and undo history intact.
 
 Version 1.0.0 stored LUT filenames without the contents of the .cube files. The editor keeps those names and identifies missing lookup files. Reimport the original .cube files to restore those looks when their contents are unavailable. Continue to keep original video, audio, and images alongside your project files.
 
@@ -128,7 +151,7 @@ Canvas cropping applies to the whole project. The Inspector's clip crop controls
 
 ## Files, recovery, and privacy
 
-Media editing and export happen locally. There is no upload service or account requirement. Optional Google Fonts are fetched from Google when online; offline use falls back to installed fonts, so typography can differ.
+Media editing, conversion, and export happen locally. There is no upload service or account requirement. Optional Google Fonts are fetched from Google when online; offline use falls back to installed fonts, so typography can differ.
 
 Autosave and imported media are cached in IndexedDB. Browser caches, installed-app data, and portable-app data are separate. A project file stores editing instructions, master volume and mute, and media references, **not the original media files**. Keep your originals alongside saved projects. To move a project between machines, copy both; then double-click missing items in the Media panel to relink them. Browser storage may be evicted or cleared, so autosave is recovery assistance rather than a backup.
 
@@ -189,21 +212,21 @@ Press `?` in the app for the full list. Highlights: `Space` play/pause · `J K L
 
 ## Build from source
 
-The web editor remains plain HTML, CSS, and JavaScript with classic scripts. Node and npm are needed only for development checks and the optional desktop packaging.
+The desktop renderer uses plain HTML, CSS, and JavaScript with classic scripts. Node.js 24 and npm are needed for development and packaging. Install optional npm dependencies: they contain the platform-specific converter binaries.
 
 ```sh
 npm ci
 npm start           # desktop app
 npm test            # syntax + browser regression suites
-npm run build:web   # static files in dist/web
+npm run prepare:converters # prepare the bundled engines (also run by start, tests, and builds)
 npm run build:win   # Windows x64 installer and portable EXE in dist
 npm run build:linux # Linux x64 AppImage and Debian package in dist
 npm run build:mac   # macOS disk image for the build machine’s architecture
 ```
 
-Build on the target operating system. The Mac release builds on separate Apple silicon and Intel machines. Dependency versions are pinned in `package-lock.json`; the 1.3.2 dependency audit includes patched command-launch and filename-matching tools. The desktop renderer is sandboxed, has no Node access, and requests permission for recording. The Windows installer supports per-user installation and directory selection. See [Electron security](https://www.electronjs.org/docs/latest/tutorial/security) for the underlying platform documentation.
+Build on the target operating system. The Mac release builds on separate Apple silicon and Intel machines. Dependency versions are pinned in `package-lock.json`; the 1.3.6 audit updates the desktop runtime, command-launch, archive, and filename-matching tools. An upstream moderate glob advisory remains in the unused optional Squirrel installer dependency; supported NSIS, portable, Linux, and Mac packages use the patched archive path. The converter engines are copied to resources, with no new renderer Node access. The desktop renderer is sandboxed, has no Node access, and requests permission for recording. The Windows installer supports per-user installation and directory selection. See [Electron security](https://www.electronjs.org/docs/latest/tutorial/security) for the underlying platform documentation.
 
-The [release workflow](.github/workflows/release.yml) tests and packages Windows, Linux, and both Mac architectures on pushes to `main`, pull requests, and manual runs. A version tag creates a **draft** release after all four native jobs pass. The maintainer builds signed Windows packages locally, stages the draft files with `node scripts/release.mjs stage`, signs the manifest with `powershell -File scripts/sign-manifest.ps1`, and publishes with `node scripts/release.mjs publish`. Publishing verifies signatures, checksums, the tag, and successful release checks. Binaries are release assets rather than Git source files.
+The [release workflow](.github/workflows/release.yml) tests and packages Windows, Linux, and both Mac architectures on pushes to `main`, pull requests, and manual runs. A version tag creates a **draft** release after all four native jobs pass. The maintainer builds signed Windows packages locally, stages the draft files with `node scripts/release.mjs stage`, signs the manifest with `powershell -File scripts/sign-manifest.ps1`, and publishes with `node scripts/release.mjs publish`. Publishing verifies signatures, checksums, the tag, and successful release checks. Binaries are release assets rather than Git source files. Starting with 1.3.6, the workflow produces six desktop packages and no web ZIP.
 
 ### Signing and checking downloads
 
@@ -231,6 +254,10 @@ node tests/compatibility.mjs # projects generated with each earlier release
 node tests/updates.mjs       # release versions, signatures, preferences, offline checks
 node tests/update-transfer.mjs # corrupt transfers, cancellation, cleanup, hashing and installer launch
 node tests/updater-ui.mjs    # download progress, deferred installation, offline retry and late cancellation
+node tests/converters.mjs    # all 177 audio/video/image format pairs using real encoded files
+node tests/converter-native.mjs # file protection, Unicode paths, cancellation, errors and cleanup
+node tests/converter-ui.mjs  # controls, progress, background completion and unchanged projects
+node tests/storage.mjs       # recovery storage open failures, aborted transactions and version changes
 node tests/shortform.mjs     # consent, short-form tools, tracking, ramps, masks and tutorial clarity
 node tests/screenshot.mjs # renders a populated project → tests/screenshot.png
 ```
