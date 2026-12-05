@@ -20,6 +20,7 @@
 - Fixed recovery-storage transactions that could wait forever after an abort. Failed database opens can be retried, and connections close cleanly when the database version changes.
 - Fixed media renames, tag edits, and imported color lookup files not marking the project as unsaved.
 - Protect active conversions from closing or quitting without a choice, and prevent update installation from interrupting a conversion.
+- Keep existing outputs unchanged even when cancellation arrives during the final save check.
 - Preserve original files when output points to the same file, including filesystem links, and remove unfinished conversion files after cancellation or failure.
 - Preserve anamorphic video display proportions, handle silent video inputs, constrain incompatible audio layouts, and retain tiny or odd image dimensions and edge colors in HEIC output.
 - Updated vulnerable command-launch and archive dependencies used by desktop packaging.

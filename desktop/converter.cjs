@@ -45,7 +45,9 @@ function register({app,ipcMain,dialog,shell,getWindow}){
    if(!(await fs.promises.stat(temporary)).size)throw Error('The converted file was empty');
    // Recheck identity after encoding in case the destination changed while working.
    try{const now=await fs.promises.stat(output);if(now.dev===sourceStat.dev&&now.ino===sourceStat.ino)throw Error('The destination now points to the original file. Please choose a separate file.');}catch(e){if(e.code!=='ENOENT')throw e;}
-   await fs.promises.rename(temporary,output);
+   if(controller.signal.aborted)throw Error('Conversion cancelled');
+   // Commit only after the final cancellation check; do not yield between them.
+   fs.renameSync(temporary,output);
    lastOutput=output;status={...status,state:'complete',phase:'Your converted file is ready',progress:1,output:path.basename(output)};
    return {name:path.basename(output)};
   }catch(error){

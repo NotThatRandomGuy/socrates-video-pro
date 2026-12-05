@@ -24,6 +24,11 @@ try{
  while(!(await call('status')).phase.startsWith('Converting'))await new Promise(r=>setTimeout(r,1));
  await assert.rejects(call('start',{id:selected.id,kind:'audio',format:'mp3'}),/already/);
  await api.cancel();assert((await pending).cancelled);assert(fs.readFileSync(output).equals(original));
+ // Cancellation during the final destination check must not replace an existing output.
+ const stat=fs.promises.stat;let outputReads=0;
+ fs.promises.stat=async file=>{const value=await stat(file);if(file===output&&++outputReads===2)void api.cancel();return value;};
+ try{const cancelled=await call('start',{id:selected.id,kind:'audio',format:'mp3',quality:'high'});assert(cancelled.cancelled);assert(fs.readFileSync(output).equals(original));}
+ finally{fs.promises.stat=stat;}
  source=path.join(root,'broken.wav');fs.writeFileSync(source,'broken');
  const bad=await call('select','audio');
  await assert.rejects(call('start',{id:bad.id,kind:'audio',format:'mp3'}));
