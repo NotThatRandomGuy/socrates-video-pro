@@ -10,7 +10,7 @@ try{
  await E.run(E.binary(engines,'ffmpeg'),['-v','error','-f','lavfi','-i','sine=frequency=440:duration=30',input]);
  const handlers={},frame={url:pathToFileURL(path.resolve('index.html')).href},win={webContents:{mainFrame:frame,executeJavaScript:async()=>false}},event={sender:win.webContents,senderFrame:frame};
  let source=input,destination=output,reveals=0;
- const api=register({app:{isPackaged:false},ipcMain:{handle:(n,fn)=>handlers[n]=fn},dialog:{showOpenDialog:async()=>({filePaths:[source]}),showSaveDialog:async()=>({filePath:destination})},shell:{showItemInFolder:()=>reveals++},getWindow:()=>win});
+ const api=register({app:{isPackaged:false,getPath:()=>root},ipcMain:{handle:(n,fn)=>handlers[n]=fn},dialog:{showOpenDialog:async()=>({filePaths:[source]}),showSaveDialog:async()=>({filePath:destination})},shell:{showItemInFolder:()=>reveals++},getWindow:()=>win});
  const call=(name,v)=>handlers['converter:'+name](event,v);
  await assert.rejects(handlers['converter:info']({...event,senderFrame:{url:frame.url}}),/Untrusted/);
  const selected=await call('select','audio');
@@ -34,6 +34,10 @@ try{
  await assert.rejects(call('start',{id:bad.id,kind:'audio',format:'mp3'}));
  assert(fs.readFileSync(output).equals(original));assert(!api.busy());
  assert(!fs.readdirSync(root).some(n=>n.startsWith('.socrates-convert-')));
+ destination=path.join(root,'edited art.heic');
+ const art=fs.readFileSync(path.resolve('assets/icon.png'));
+ await call('start',{kind:'image',format:'heic',artwork:art});assert(fs.statSync(destination).size>0);
+ await assert.rejects(call('start',{kind:'image',format:'heic',artwork:new Uint8Array(32)}),/valid Image Studio/);
  console.log('PASS native converter frame checks, opaque file selection, Unicode paths, original-file protection, output verification, concurrency, cancellation, failure recovery and cleanup');
 }finally{
  if(path.dirname(root)!==path.join(process.cwd(),'tests')||!path.basename(root).startsWith('.converter-native-'))throw Error('Unsafe test folder');

@@ -95,6 +95,7 @@ const ProjectValidation = (() => {
     const mediaIds = new Set();
     for (const m of copy.media || []) {
       if (!m || typeof m.id !== 'string' || !m.id || mediaIds.has(m.id) || typeof m.name !== 'string' || !['video','audio','image'].includes(m.type)) throw Error('Invalid media reference');
+      if(m.studioPNG!==undefined && (m.type!=='image'||typeof m.studioPNG!=='string'||m.studioPNG.length>128*1024*1024||!m.studioPNG.startsWith('data:image/png;base64,iVBORw0KGgo')))throw Error('Invalid embedded timeline artwork');
       mediaIds.add(m.id);
       if (m.tags !== undefined && (!Array.isArray(m.tags) || m.tags.some(t => typeof t !== 'string'))) throw Error('Invalid media tags');
       for (const key of ['width','height','duration','size']) if (m[key] !== undefined) number(m[key], 0, Number.MAX_SAFE_INTEGER, 'media ' + key);

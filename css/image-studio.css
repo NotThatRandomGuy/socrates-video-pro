@@ -1,0 +1,24 @@
+.studio-switch {display:inline-flex;gap:3px;border:1px solid var(--border2);padding:3px;border-radius:8px;margin-top:12px}
+.studio-switch button {border:0;background:transparent}
+.studio-switch [aria-pressed=true],#imageStudio [aria-pressed=true] {background:var(--accent-soft);color:#c7d7ff;border-color:var(--accent)}
+body.image-editing > :not(#imageStudio,.modal-back,.toast,script) {display:none!important}
+#imageStudio {position:fixed;inset:0;z-index:500;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:var(--bg);outline:0}
+#imageStudio header,.is-geometry,.is-status {display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--bg2)}
+#imageStudio header {flex-wrap:wrap}
+#imageStudio header b {font-size:16px;margin-right:10px}
+#imageStudio header strong {max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.is-work {display:grid;grid-template-columns:165px minmax(0,1fr) 246px;min-height:0}
+.is-tools,.is-inspector {background:var(--bg2);padding:10px;overflow-y:auto;min-height:0}
+.is-tools {border-right:1px solid var(--border)}.is-inspector {border-left:1px solid var(--border)}
+.is-inspector h3 {margin:3px 0 10px}
+.is-desk {display:grid;place-items:center;container-type:size;overflow:hidden;margin:18px}
+.is-paper {position:relative;max-width:100%;background:repeating-conic-gradient(#606575 0 25%,#515665 0 50%) 0 0/18px 18px;box-shadow:0 3px 18px #0007}
+.is-paper canvas {display:block;width:100%;height:100%}.is-paper canvas+canvas {position:absolute;inset:0;touch-action:none;cursor:crosshair}
+.is-fields,.is-list {display:grid;gap:6px;margin:7px 0 12px}
+.is-fields button,.is-layer {text-align:left;overflow:hidden;text-overflow:ellipsis}
+.is-field {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.is-field input,.is-field select {width:52%;min-width:0}.is-field input[type=color] {width:42px}
+#imageStudio details {border-top:1px solid var(--border);padding:6px 0}
+#imageStudio summary {cursor:pointer;font-weight:600}
+.is-row {display:flex;gap:4px;flex-wrap:wrap}
+.is-status {color:var(--muted);border-top:1px solid var(--border);min-height:32px}

@@ -84,6 +84,7 @@ async function createWindow() {
     try {
       await new Promise(resolve => setTimeout(resolve, 3000));
       if(app.isPackaged && !fs.existsSync(path.join(process.resourcesPath,'short-form-payload','studio.js')))throw Error('Optional component payload missing');
+      if(app.isPackaged)for(const file of ['document.js','painting.js','studio.js'])if(!fs.existsSync(path.join(process.resourcesPath,'image-studio-payload',file)))throw Error('Packaged Image Studio is incomplete');
       if(process.platform==='win32' && app.isPackaged) {
         const verifier=path.join(process.resourcesPath,'app.asar.unpacked','desktop','verify-update.ps1');
         if(!fs.existsSync(verifier))throw Error('Packaged Windows update verifier missing');
@@ -99,6 +100,17 @@ async function createWindow() {
         if (!document.querySelector('.welcome') || !document.querySelector('.welcome-tutorial')) throw Error('Welcome screen missing');
         const componentInfo=await window.desktopComponents.info();
         if(componentInfo.enabled || !componentInfo.decided) throw Error('Base-only component state failed');
+        if((await desktopImageStudio.info()).enabled || document.querySelector('.studio-switch'))throw Error('Base installation unexpectedly enabled Image Studio');
+        await Components.setImage(true);
+        if(!Components.imageEnabled)throw Error('Packaged Image Studio did not load');
+        const artwork=ImageDocument.create(14,12),pixels=ImageDocument.canvas(14,12);
+        pixels.getContext('2d').fillRect(0,0,14,12);artwork.layers[0].pixels=ImageDocument.store(pixels);
+        await ImageDocument.prepare(JSON.parse(JSON.stringify(artwork)));
+        if(!await desktopImageStudio.save({name:artwork.name,text:JSON.stringify(artwork)}))throw Error('Packaged layered save failed');
+        const png=await (await fetch(ImageDocument.render(artwork).toDataURL())).arrayBuffer();
+        const imageExport=await desktopConverter.start({kind:'image',format:'heic',artwork:new Uint8Array(png)});
+        if(imageExport.name!=='canvas-export.heic')throw Error('Packaged Image Studio export failed');
+        await Components.setImage(false);
         if (!window.desktopConverter || !(await desktopConverter.info()).formats.image.includes('heic')) throw Error('Converter bridge failed');
         if (!document.getElementById('btnConvert')) throw Error('Converter button missing');
         if (!window.desktopUpdates || typeof require !== 'undefined') throw Error('Update bridge or sandbox failed');
@@ -127,13 +139,29 @@ async function createWindow() {
         if (!await win.webContents.executeJavaScript("state.clipboard?.[0]?.clip.kind === 'shape'")) throw Error('Mac Edit menu did not copy the selected clip');
         await edit.items.find(item => item.label === 'Undo').click();
       }
+      const savedArtwork=JSON.parse(fs.readFileSync(path.join(app.getPath('userData'),'layered-smoke.svi'),'utf8'));
+      if(savedArtwork.format!=='SocratesImageStudio'||!savedArtwork.layers[0].pixels)throw Error('Layered save did not preserve artwork');
       console.log('DESKTOP_SMOKE_PASS ' + JSON.stringify(result)); app.exit(0);
     } catch (e) { console.error(e); app.exit(1); }
   }
 }
 app.whenReady().then(() => {
-  require('./components.cjs').register({app,ipcMain,dialog,getWindow:()=>win,smoke});
-  converter=require('./converter.cjs').register({app,ipcMain,dialog,shell,getWindow:()=>win});
+  ipcMain.handle('image-studio:save',async(event,value)=>{
+    const entry=pathToFileURL(path.join(__dirname,'..','index.html')).href;
+    if(!win || event.sender!==win.webContents || event.senderFrame!==win.webContents.mainFrame || event.senderFrame.url!==entry)throw Error('Untrusted image project request');
+    if(typeof value?.text!=='string'||Buffer.byteLength(value.text)>128*1024*1024)throw Error('Image project exceeds the save limit.');
+    const name=String(value.name||'Untitled image').replace(/[^\p{L}\p{N} ._-]/gu,'_').slice(0,100);
+    const choice=smoke?{filePath:path.join(app.getPath('userData'),'layered-smoke.svi')}:await dialog.showSaveDialog(win,{title:'Save layered image project',defaultPath:name+'.svi',filters:[{name:'Image Studio project',extensions:['svi']}]});
+    if(choice.canceled)return false;
+    if(path.extname(choice.filePath).toLowerCase()!=='.svi')throw Error('Please choose a file ending in .svi');
+    const temp=choice.filePath+'.'+require('node:crypto').randomUUID()+'.tmp';
+    try{await fs.promises.writeFile(temp,value.text,{flag:'wx'});await fs.promises.rename(temp,choice.filePath);return true;}
+    finally{await fs.promises.rm(temp,{force:true}).catch(()=>{});}
+  });
+  // Package smoke tests use an isolated temporary profile and scripted native dialogs.
+  const componentDialog=smoke?{showMessageBox:async()=>({response:1})}:dialog;
+  require('./components.cjs').register({app,ipcMain,dialog:componentDialog,getWindow:()=>win,smoke});
+  converter=require('./converter.cjs').register({app,ipcMain,dialog:smoke?{showSaveDialog:async()=>({filePath:path.join(app.getPath('userData'),'canvas-export.heic')})}:dialog,shell,getWindow:()=>win});
   require('./updates.cjs').register({app,ipcMain,dialog,shell,getWindow:()=>win,isBusy:converter.busy});
   return createWindow();
 }).catch(error => { console.error(error); app.exit(1); });

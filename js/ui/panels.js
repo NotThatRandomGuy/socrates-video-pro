@@ -17,6 +17,7 @@ const UI = (() => {
       const abort = () => close(null);
       const close = (v) => { if (closed) return; closed = true; back.remove(); document.removeEventListener('keydown', kd); signal?.removeEventListener('abort', abort); previousFocus?.focus(); res(v); };
       const kd = (e) => {
+        if (back !== [...document.querySelectorAll('.modal-back')].at(-1)) return;
         if (e.key === 'Escape') { e.preventDefault(); close(null); }
         if (e.key === 'Enter' && !['TEXTAREA', 'BUTTON', 'SELECT'].includes(e.target.tagName)) { const p = buttons.find(b => b.primary); if (p) { e.preventDefault(); e.target.blur(); close(p.value ?? true); } }
         if (e.key === 'Tab') { const els = [...box.querySelectorAll('button,input,select,textarea,[tabindex="0"]')].filter(el => !el.disabled && el.offsetParent !== null); const first = els[0], last = els[els.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } }
@@ -56,6 +57,7 @@ const UI = (() => {
       { label: 'Split at playhead', key: 'S', action: () => Cmd.splitAt() }, { label: 'Delete', key: 'Del', action: () => Cmd.deleteClips(ids, false) }, { label: 'Ripple delete', key: 'Shift+Del', action: () => Cmd.deleteClips(ids, true) },
       { sep: true },
       { label: c.enabled ? 'Disable clip' : 'Enable clip', key: 'Shift+E', action: () => Cmd.setEnabled(ids, !c.enabled) },
+      c.kind === 'image' && Components.imageEnabled ? {label:'Edit in Image Studio',disabled:tr.locked || !findMedia(c.mediaId)?.file,action:()=>ImageStudio.editClip(c).catch(error=>toast(error.message,6000))} : null,
       c.kind === 'video' ? { label: 'Freeze frame', key: 'Shift+F', action: () => Cmd.freezeFrame(c) } : null,
       (c.kind === 'video' || c.kind === 'audio') ? { label: 'Speed / duration…', key: 'Ctrl+R', action: () => speedDialog(c) } : null,
       c.linkId ? { label: 'Unlink audio/video', key: 'Ctrl+L', action: () => Cmd.unlink(ids) } : (multi ? { label: 'Link clips', key: 'Ctrl+L', action: () => Cmd.link(ids) } : null),

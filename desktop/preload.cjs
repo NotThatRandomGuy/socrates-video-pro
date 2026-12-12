@@ -15,6 +15,11 @@ contextBridge.exposeInMainWorld('desktopComponents',{
  info:()=>ipcRenderer.invoke('components:info'),set:enabled=>ipcRenderer.invoke('components:set',enabled),source:()=>ipcRenderer.invoke('components:source')
 });
 
+contextBridge.exposeInMainWorld('desktopImageStudio',{
+ info:()=>ipcRenderer.invoke('image-studio:info'),set:enabled=>ipcRenderer.invoke('image-studio:set',enabled),source:()=>ipcRenderer.invoke('image-studio:source'),
+ save:bytes=>ipcRenderer.invoke('image-studio:save',bytes)
+});
+
 contextBridge.exposeInMainWorld('desktopConverter',{
  info:()=>ipcRenderer.invoke('converter:info'),
  select:kind=>ipcRenderer.invoke('converter:select',kind),

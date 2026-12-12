@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.4.0 — 2026-12-12
+
+### Major Updates
+
+- Added optional Image Studio for Windows, Linux, and macOS. Open it from the welcome screen to create a layered image, edit a photo, or reopen an Image Studio project.
+- Right-click an image clip and choose **Edit in Image Studio**. Apply the edit to that clip while keeping its timing, effects, original file, and other uses of the photo intact. The saved video project carries the edited pixels and layers to another computer.
+- Added layered painting, editable text, imported fonts, groups, masks, color adjustments, and visual effects. Save a layered `.svi` file or export the finished picture through any of the eight image converter formats.
+
+### Minor Updates
+
+- Windows Setup and the in-app component chooser offer separate choices for Image Studio and Short Form Studio. The welcome screen shows the image workspace switch after installation.
+- Added crop, resize, rotate, flip, and straighten controls, four selection tools with feathering, clone and healing brushes, and blemish removal. Image editing has its own undo and redo history.
+- Added checks for brush strokes, transparency, clipping, grouped layers, layered saves, cancelled edits, converter export, and moving a video project to an installation without Image Studio.
+
+### Bug Fixes
+
+- Importing media into the bin or relinking a missing file now marks the video project as changed, so the close prompt also covers those edits.
+- Silent Windows installations leave optional component choices intact when the component selection page was never shown.
+- Regression checks now write their preview image to the build folder and leave the source screenshot intact.
+- Fixed nested dialogs responding to the same keyboard shortcut. Opening a second dialog now sends Escape or Enter to the front dialog.
+- Image editing keeps video timeline shortcuts and dropped files from changing the video behind the workspace. A pending update waits until image editing is finished.
+
 ## 1.3.6 — 2026-12-05
 
 ### Major Updates

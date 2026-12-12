@@ -33,25 +33,34 @@ const Startup = (() => {
       if (result === 'back') index--; else if (result === 'next') index++; else break;
     }
   }
-  async function show({ first = false, recovered = false } = {}) {
+  async function show({ first = false, recovered = false, image = false } = {}) {
     close(); Player.pause();
     const controller = active = new AbortController();
     const choose = value => { controller.abort(); active = null; run(value); };
     const body = U.el('div',{class:'welcome'},
       U.el('div',{class:'welcome-brand'},'Socrates Video Pro'),
-      U.el('h1',{},'What will you create?'),
+      Components.imageEnabled ? U.el('div',{class:'studio-switch',role:'group','aria-label':'Workspace'},...[['Video Editing',false],['Image Editing',true]].map(([label,mode])=>U.el('button',{'aria-pressed':String(mode===image),onclick:()=>show({first,recovered,image:mode})},label))) : null,
+      U.el('h1',{},image?'What image will you work on?':'What will you create?'),
       U.el('p',{class:'muted'},'Your editing studio, on your machine.'),
-      U.el('div',{class:'welcome-actions'},
+      image ? U.el('div',{class:'welcome-actions'},
+        U.el('button',{class:'primary',onclick:()=>choose('image-new')},'Create Layered Image'),
+        U.el('button',{onclick:()=>choose('image-open')},'Open Image Studio Project'),
+        U.el('button',{onclick:()=>choose('image-file')},'Open Photo in Image Studio')) : U.el('div',{class:'welcome-actions'},
         U.el('button',{class:'primary',onclick:()=>choose('new')},'Create New Project'),
         U.el('button',{onclick:()=>choose('open')},'Open Existing Project'),
         U.el('button',{onclick:()=>choose('file')},'Open File in Editor'),
         U.el('button',{onclick:()=>choose('continue')},recovered || allClips().length ? 'Continue Editing' : 'Explore the Editor')),
-      U.el('button',{class:'welcome-tutorial',onclick:()=>choose('tour')},'Take the tutorial'),
-      first ? U.el('p',{class:'welcome-first'},'New here? The optional tutorial walks through the editor. You can skip it at any time.') : null);
+      image ? null : U.el('button',{class:'welcome-tutorial',onclick:()=>choose('tour')},'Take the tutorial'),
+      first && !image ? U.el('p',{class:'welcome-first'},'New here? The optional tutorial walks through the editor. You can skip it at any time.') : null);
     await UI.modal('Welcome',body,[],{width:620,signal:controller.signal});
     if (active === controller) active = null;
     async function run(action) {
       try {
+        if (action.startsWith('image-')) {
+          try {if(!await ImageStudio.open(action.slice(6)))show({image:true});}
+          catch(error){show({image:true});UI.toast(error.message,6000);}
+          return;
+        }
         if (action === 'new') await Project.newProject();
         if (action === 'open' && !await Project.open()) show();
         if (action === 'file') {

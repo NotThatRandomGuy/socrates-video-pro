@@ -16,6 +16,12 @@ try {
  if(!(await handlers['components:source'](event)).includes('window.ShortForm'))throw Error('Confirmed component was not installed');
  await handlers['components:set'](event,false);
  if(fs.existsSync(path.join(folder,'components','short-form','studio.js')))throw Error('Disabled component was not removed');
+ if(await handlers['image-studio:source'](event)!==null)throw Error('Image Studio enabled without consent');
+ await handlers['image-studio:set'](event,true);
+ if(!(await handlers['image-studio:source'](event)).includes('window.ImageStudio'))throw Error('Missing Image Studio package');
+ if((await handlers['components:info'](event)).enabled)throw Error('Installing Image Studio changed Short Form Studio');
+ await handlers['image-studio:set'](event,false);
+ if(fs.existsSync(path.join(folder,'components','image-studio','studio.js')))throw Error('Image Studio was not uninstalled');
  let rejected=false;try{await handlers['components:set']({...event,sender:{}},true);}catch{rejected=true;}if(!rejected)throw Error('Foreign component request accepted');
 } finally {
  if(path.dirname(folder)!==path.join(process.cwd(),'tests'))throw Error('Unexpected test folder');

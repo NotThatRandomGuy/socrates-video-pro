@@ -53,6 +53,7 @@ const Media = (() => {
       makeThumb(m).then(() => Events.emit('media:changed'));
       m.loading = false; Events.emit('media:changed');
     }
+    if(persist && added.length){state.dirty=true;Events.emit('project:changed');}
     return added;
   }
 
@@ -206,7 +207,7 @@ const Media = (() => {
     replacement.id = m.id; replacement.name = m.name; replacement.tags = m.tags || [];
     state.media.splice(Math.max(0, idx), 0, replacement);
     DB.putFile(m.id, { name: replacement.name, type: f.type, blob: f, tags: replacement.tags });
-    Events.emit('media:changed'); Events.emit('project:changed');
+    state.dirty=true;Events.emit('media:changed'); Events.emit('project:changed');
   }
 
   /* placeholder media entry for a project loaded without its files */

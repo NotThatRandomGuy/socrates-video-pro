@@ -7,7 +7,7 @@ const Project = (() => {
   const AUTOSAVE_KEY = 'autosave';
   let extra = {}, mediaMetadata = new Map(), savedView = {};
   function serialize() {
-    return { ...U.deepClone(extra), app: 'VideoEditorPro', version: 2, savedAt: Date.now(), project: U.deepClone(state.project), media: state.media.map(m => ({ ...U.deepClone(mediaMetadata.get(m.id) || {}), id: m.id, name: m.name, type: m.type, duration: m.duration ?? 0, width: m.width ?? 0, height: m.height ?? 0, size: m.size ?? 0, tags: U.deepClone(m.tags || []) })), mix: { volume: state.masterVolume, muted: state.muted }, view: { ...U.deepClone(savedView), pxPerSec: state.pxPerSec, currentTime: state.currentTime }, luts: Compositor.exportLUTs() };
+    return { ...U.deepClone(extra), app: 'VideoEditorPro', version: 2, savedAt: Date.now(), project: U.deepClone(state.project), media: state.media.map(m => ({ ...U.deepClone(mediaMetadata.get(m.id) || {}), ...(m.studioPNG ? {studioPNG:m.studioPNG,...(m.studioProject?{studioProject:m.studioProject}:{})} : {}), id: m.id, name: m.name, type: m.type, duration: m.duration ?? 0, width: m.width ?? 0, height: m.height ?? 0, size: m.size ?? 0, tags: U.deepClone(m.tags || []) })), mix: { volume: state.masterVolume, muted: state.muted }, view: { ...U.deepClone(savedView), pxPerSec: state.pxPerSec, currentTime: state.currentTime }, luts: Compositor.exportLUTs() };
   }
   async function load(data, { keepMedia = true } = {}) {
     data = ProjectValidation.validate(data);
@@ -23,6 +23,23 @@ const Project = (() => {
         references.set(clip.mediaId, { id: clip.mediaId, name: cached?.name || clip.name, type: cached?.type || clip.kind });
       }
     }
+    // Derived artwork travels with the video project, including on base-only installations.
+    const replacements=[];
+    for(const md of references.values())if(md.studioPNG){
+      const existing=findMedia(md.id);
+      if(existing?.studioPNG===md.studioPNG && existing.file)continue;
+      const head=Uint8Array.from(atob(md.studioPNG.slice(22,54)),c=>c.charCodeAt(0)),header=new DataView(head.buffer);
+      const w=header.getUint32(16),h=header.getUint32(20);
+      if(!w||!h||w>8192||h>8192||w*h>12000000)throw Error('Invalid dimensions for embedded artwork');
+      const img=new Image();img.src=md.studioPNG;await img.decode();
+      const blob=await (await fetch(md.studioPNG)).blob();
+      replacements.push([md,new File([blob],md.name,{type:'image/png'})]);
+    }
+    if(state.exporting)throw Error('Finish the export before opening another project');
+    for(const [md,file]of replacements){
+      if(findMedia(md.id))Media.remove(md.id);
+      const [item]=await Media.importFiles([file],{id:md.id,persist:false});item.studioPNG=md.studioPNG;
+    }
     const {app,version,savedAt,project,media,mix,view,luts,...extensions}=data;
     extra=extensions; savedView=view || {}; mediaMetadata=new Map((media || []).map(m=>[m.id,m]));
     Player.pause(); History.clear();
@@ -32,6 +49,7 @@ const Project = (() => {
     // media: anything referenced but not present becomes a placeholder to relink
     for (const md of references.values()) {
       const item = findMedia(md.id) || Media.placeholder(md.id, md.name, md.type);
+      if(md.studioPNG)item.studioProject=md.studioProject;
       item.name = md.name; item.tags = md.tags || [];
       if (item.missing) Object.assign(item, { duration: md.duration ?? 0, width: md.width ?? 0, height: md.height ?? 0, size: md.size ?? 0 });
     }
@@ -68,6 +86,6 @@ const Project = (() => {
     try { const data = await DB.get(AUTOSAVE_KEY); if (data?.project) { await load(data); state.dirty = false; return true; } } catch (e) { console.warn('autosave restore', e); }
     return false;
   }
-  function init() { Events.on('project:changed', autosave); Events.on('history:changed', autosave); window.addEventListener('beforeunload', (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } }); }
+  function init() { Events.on('project:changed', autosave); Events.on('history:changed', autosave); window.addEventListener('beforeunload', (e) => { if (state.dirty || window.ImageStudio?.dirty) { e.preventDefault(); e.returnValue = ''; } }); }
   return { serialize, load, newProject, save, saveAs, open, openFile, restoreAutosave, init };
 })();

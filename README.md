@@ -1,6 +1,6 @@
 # Socrates Video Pro
 
-A local, multitrack video editor and file converter for Windows, Linux, and macOS. Edit, animate, mix, convert, and export on your own machine. Desktop apps bundle the editing runtime and offline conversion engines. See the [1.3.6 changelog](CHANGELOG.md).
+A local multitrack video editor for Windows, Linux, and macOS, with offline file conversion and optional studios for short-form video and layered image editing. Edit, animate, mix, convert, and export on your own machine. Desktop apps bundle the editing runtime and offline conversion engines. See the [1.4.0 changelog](CHANGELOG.md).
 
 **Web support ended with version 1.3.2.** Version 1.3.6 and future releases are desktop-only. The final supported web ZIP remains available in the [1.3.2 release](https://github.com/NotThatRandomGuy/socrates-video-pro/releases/tag/v1.3.2). It continues to run locally, but receives no further web updates or converter features. Its updater may show newer desktop releases; use the 1.3.2 link for the final web download.
 
@@ -12,12 +12,12 @@ Download the latest files from [Releases](https://github.com/NotThatRandomGuy/so
 
 | Download | How to use it |
 | --- | --- |
-| `Socrates-Video-Pro-1.3.6-Setup-x64.exe` | Windows 10/11, 64-bit. Run the installer, choose a folder, and launch from Start or the desktop shortcut. Uninstall through Windows Settings. |
-| `Socrates-Video-Pro-1.3.6-Portable-x64.exe` | Place in a writable folder and run. No installation is required. Recovery and media cache live in the adjacent `SocratesVideoPro-data` folder; keep that folder with the executable when moving it. |
-| `Socrates-Video-Pro-1.3.6-Linux-x86_64.AppImage` | Linux x86-64, Ubuntu 22.04 or compatible. Make executable and launch; instructions below. |
-| `Socrates-Video-Pro-1.3.6-Linux-amd64.deb` | Debian/Ubuntu x86-64. Install with the system package manager; instructions below. |
-| `Socrates-Video-Pro-1.3.6-macOS-arm64.dmg` | macOS 13 or later on Apple silicon (M-series). Open the disk image and drag the app to Applications. |
-| `Socrates-Video-Pro-1.3.6-macOS-x64.dmg` | macOS 13 or later on an Intel Mac. Open the disk image and drag the app to Applications. |
+| `Socrates-Video-Pro-1.4.0-Setup-x64.exe` | Windows 10/11, 64-bit. Run the installer, choose a folder, and launch from Start or the desktop shortcut. Uninstall through Windows Settings. |
+| `Socrates-Video-Pro-1.4.0-Portable-x64.exe` | Place in a writable folder and run. No installation is required. Recovery and media cache live in the adjacent `SocratesVideoPro-data` folder; keep that folder with the executable when moving it. |
+| `Socrates-Video-Pro-1.4.0-Linux-x86_64.AppImage` | Linux x86-64, Ubuntu 22.04 or compatible. Make executable and launch; instructions below. |
+| `Socrates-Video-Pro-1.4.0-Linux-amd64.deb` | Debian/Ubuntu x86-64. Install with the system package manager; instructions below. |
+| `Socrates-Video-Pro-1.4.0-macOS-arm64.dmg` | macOS 13 or later on Apple silicon (M-series). Open the disk image and drag the app to Applications. |
+| `Socrates-Video-Pro-1.4.0-macOS-x64.dmg` | macOS 13 or later on an Intel Mac. Open the disk image and drag the app to Applications. |
 
 Windows executables are signed locally with a **self-signed** certificate attributed to NotThatRandomGuy. Windows can still show an unknown-publisher warning. The public certificate is included; its non-exportable private key stays on the signing machine. All release downloads are covered by a locally signed checksum list, including the Mac disk images, and Linux packages. See verification below.
 
@@ -36,21 +36,21 @@ Allow camera, microphone, or screen recording in **Privacy & Security** when pro
 For AppImage:
 
 ```sh
-chmod +x Socrates-Video-Pro-1.3.6-Linux-x86_64.AppImage
-./Socrates-Video-Pro-1.3.6-Linux-x86_64.AppImage
+chmod +x Socrates-Video-Pro-1.4.0-Linux-x86_64.AppImage
+./Socrates-Video-Pro-1.4.0-Linux-x86_64.AppImage
 ```
 
 If your distribution lacks AppImage's FUSE support, extract and run instead:
 
 ```sh
-./Socrates-Video-Pro-1.3.6-Linux-x86_64.AppImage --appimage-extract
+./Socrates-Video-Pro-1.4.0-Linux-x86_64.AppImage --appimage-extract
 ./squashfs-root/AppRun
 ```
 
 For Debian/Ubuntu:
 
 ```sh
-sudo apt install ./Socrates-Video-Pro-1.3.6-Linux-amd64.deb
+sudo apt install ./Socrates-Video-Pro-1.4.0-Linux-amd64.deb
 socrates-video-pro
 # To uninstall:
 sudo apt remove socrates-video-pro
@@ -58,7 +58,7 @@ sudo apt remove socrates-video-pro
 
 Linux keeps recovery and media cache in your user configuration directory (normally `~/.config/Socrates Video Pro`). Launch as your normal user. The AppImage requires working unprivileged user namespaces; if your distribution restricts them, use the Debian package with its installed sandbox helper. The app keeps Chromium's sandbox enabled. Wayland screen capture needs a working PipeWire desktop portal. Linux screen recording supports video and microphone capture; system-audio loopback is not provided by this desktop integration. Camera, microphone, codecs, and GPU support depend on your distribution and hardware.
 
-For development, Node.js 24 and `npm start` launch the desktop app. The renderer's static files can still be served for automated UI tests, but this is not a supported 1.3.6 web client.
+For development, Node.js 24 and `npm start` launch the desktop app. The renderer's static files can still be served for automated UI tests, but this is not a supported web client.
 
 ## Audio, video, and image conversion
 
@@ -82,11 +82,31 @@ A container's extension does not guarantee its internal codec is supported. Dama
 
 See [converter engine notices and sources](CONVERTER-NOTICES.md) for third-party licensing and build information.
 
+## Optional Image Studio
+
+Choose **Install optional Image Studio** in Windows Setup, including when updating. On Windows portable, Linux, and macOS, select it in the component chooser. You can change either studio independently through **Help → Optional components**. Both components are bundled for offline installation.
+
+**To edit a photo on its own**, open the welcome screen and switch from **Video Editing** to **Image Editing**. This switch appears when Image Studio is installed. Choose **Create Layered Image**, **Open Photo in Image Studio**, or **Open Image Studio Project**. **Save layers…** writes a self-contained `.svi` file with the artwork, editable text, imported fonts, masks, layer order, groups, and adjustment settings. Use **Welcome** to return to the workspace switch. The video project stays open while you work.
+
+**To edit an image in a video**, right-click its timeline clip and choose **Edit in Image Studio**. **Apply to clip** adds an edited media item and points that clip to it. Other clips using the original keep their image. Video Undo restores the previous clip. Saving the video project embeds both the finished pixels and the editable layers. The image travels with the video project, renders on a base-only installation, and can be edited again when Image Studio is installed.
+
+| Task | How to do it |
+| --- | --- |
+| Frame the image | Drag a selection and choose **Crop**, enter exact dimensions with **Resize**, rotate 90°, flip either axis, or enter a **Straighten** angle. Move individual layers with **Move layer**. |
+| Organize layers | Add paint, photos, text, and groups in the right panel. Use the **Group** menu to move a layer into or out of a group. Adjust visibility, stacking order, opacity, blending, or locking. |
+| Select and mask | Use rectangle, ellipse, freehand lasso, or contiguous magic wand. Tool options control feathering and wand tolerance. The blue overlay shows the selection. **Use selection as mask** keeps the selected area visible. **Clip to layer below** uses the next layer’s transparency. |
+| Draw and retouch | Choose a brush, pencil, eraser, rectangle, ellipse, or two-color gradient. Alt-click (Option-click on Mac) to sample the clone stamp or healing brush. Blemish removal samples the area around the brush automatically. |
+| Correct color and add effects | Change brightness, contrast, saturation, exposure, black and white levels, and the shadow, midpoint, and highlight controls of the tone curve. Blur, sharpen, glow, distortion, noise, and shadow remain adjustable. |
+| Add type | Add a text layer, edit its contents, and set the font, size, fill, outline, and shadow. Import a local TTF, OTF, WOFF, or WOFF2 font to include it in the layered project. |
+| Save and export | Ctrl/Cmd+S saves layers. Undo and Redo track image edits during the session. Choose a format beside **Export image…** to send the visible composite directly to the offline image converter. PNG, JPEG, WebP, BMP, TIFF, ICO, GIF, and HEIC are available. |
+
+Image Studio opens still photos that the desktop runtime can decode directly, including PNG, JPEG, WebP, and BMP. For other sources, use **Convert** in the video workspace to create a PNG first. Canvas limits are 8,192 pixels per side and 12 megapixels total. A project can contain up to 64 layers including groups, one level of groups, and 60 megapixels of embedded layer and mask data. The layered file limit is 128 MB. Undo retains up to 24 recent edits within a memory budget. Export produces a single flattened image. Use **Save layers…** for an editable standalone copy.
+
 ## Optional Short Form Studio
 
 Short Form Studio is an optional authoring component for edits, reels, and short videos. The installation payload is bundled for offline use. Its code is copied into the desktop user-data components folder and loaded only after you choose to install it. The base editor remains available with the component declined. Rendering support for saved masks and perspective is included in the editor so projects keep their appearance when the authoring component is disabled.
 
-The Windows setup wizard includes an **Install optional Short Form Studio** checkbox during fresh installations and update installations. Existing installer choices are preselected. Portable Windows, Mac DMG, Linux AppImage/DEB, and web editions use the in-app component chooser during first-launch setup. Windows updates use the setup wizard's component checkbox. Other desktop editions offer component settings before showing the downloaded package. Use **Help → Optional components** to change your choice later. Disabling removes the installed desktop component code while keeping projects.
+The Windows setup wizard includes an **Install optional Short Form Studio** checkbox during fresh installations and update installations. Existing installer choices are preselected. Portable Windows, Mac DMG, and Linux AppImage/DEB editions use the in-app component chooser during first-launch setup. Windows updates use the setup wizard's component checkbox. Other desktop editions offer component settings before showing the downloaded package. Use **Help → Optional components** to change your choice later. Disabling removes the installed desktop component code while keeping projects.
 
 Click **Short Form** beside Text to open the workspace. Select a clip on the timeline before applying clip tools. Generated overlays and templates are added at the playhead. Edits are undoable and saved with the project.
 
@@ -117,7 +137,7 @@ The editor checks the [latest stable GitHub release](https://github.com/NotThatR
 
 Installation is a separate choice. **Keep editing** leaves a verified download ready for later, including after restarting or going offline. Reopen it using **Update downloaded** or **Help → Downloaded update**. The file is checked again before use. A newer available release takes priority over an older cached download.
 
-For Windows setup, save your project and finish playback, recording, or export. Choose **Open installer…**, then explicitly confirm **Open installer and close editor**. The updater saves a recovery checkpoint, starts the installer, and closes the editor only after Windows acknowledges the new process. This lets setup replace the old files. A failed checkpoint or launch leaves the editor open and the download available to retry. Setup has its own optional Short Form Studio checkbox.
+For Windows setup, save your project and finish playback, recording, or export. Choose **Open installer…**, then explicitly confirm **Open installer and close editor**. The updater saves a recovery checkpoint, starts the installer, and closes the editor only after Windows acknowledges the new process. This lets setup replace the old files. A failed checkpoint or launch leaves the editor open and the download available to retry. Setup offers separate checkboxes for Short Form Studio and Image Studio.
 
 **Upgrading from 1.3.0 or earlier:** the updater fix cannot repair the copy already running. If its update stalls, save your project, close the editor, and run the downloaded installer yourself, or download the current installer from Releases. The corrected flow has been available since 1.3.2.
 
@@ -258,6 +278,7 @@ node tests/converters.mjs    # all 177 audio/video/image format pairs using real
 node tests/converter-native.mjs # file protection, Unicode paths, cancellation, errors and cleanup
 node tests/converter-ui.mjs  # controls, progress, background completion and unchanged projects
 node tests/storage.mjs       # recovery storage open failures, aborted transactions and version changes
+node tests/image-studio.mjs  # layered files, pixels, tools, converter handoff and timeline round trips
 node tests/shortform.mjs     # consent, short-form tools, tracking, ramps, masks and tutorial clarity
 node tests/screenshot.mjs # renders a populated project → tests/screenshot.png
 ```

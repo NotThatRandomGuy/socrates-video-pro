@@ -49,7 +49,7 @@ await evalJs(`document.getElementById('cropRatio').value='1';document.getElement
 await check('square crop preset', `document.getElementById('crop-width').value===document.getElementById('crop-height').value`);
 await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Delete',code:'Delete'});
 await check('dialog prevents destructive timeline shortcuts', `allClips().length===1`);
-const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(new URL('crop-screenshot.png',import.meta.url),Buffer.from(shot.result.data,'base64'));
+const shot=await send('Page.captureScreenshot',{format:'png'});fs.mkdirSync(new URL('../dist/',import.meta.url),{recursive:true});fs.writeFileSync(new URL('../dist/crop-screenshot.png',import.meta.url),Buffer.from(shot.result.data,'base64'));
 await evalJs(`Array.from(document.querySelectorAll('.modal-foot button')).find(b=>b.textContent==='Apply crop').click()`);
 await sleep(100);
 await check('crop dialog applies selected square', `state.project.width===1080&&state.project.height===1080`);

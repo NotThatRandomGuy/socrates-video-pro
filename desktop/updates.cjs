@@ -112,7 +112,7 @@ function register({app, ipcMain, dialog, shell, getWindow, startInstaller = laun
     if(isBusy())throw Error('Please finish or cancel your file conversion before opening the installer');
     const win = getWindow();
     if (!win || win.isDestroyed()) throw Error('Please reopen the editor to continue');
-    if (await abortable(win.webContents.executeJavaScript('state.dirty || !!state.exporting || state.playing || Recorder.recording'), signal)) {
+    if (await abortable(win.webContents.executeJavaScript('window.ImageStudio?.active || state.dirty || !!state.exporting || state.playing || Recorder.recording'), signal)) {
       throw Error('Please save your project and finish playback, recording, or export before opening the update');
     }
     return win;
@@ -224,7 +224,7 @@ function register({app, ipcMain, dialog, shell, getWindow, startInstaller = laun
           win.setEnabled?.(false); disabled = true;
           updatePhase('saving-recovery');
           const checkpoint = await abortable(win.webContents.executeJavaScript(`(async()=>{
-            const busy=()=>state.dirty||state.playing||state.exporting||Recorder.recording;
+            const busy=()=>window.ImageStudio?.active||state.dirty||state.playing||state.exporting||Recorder.recording;
             if(busy())return false;
             const fingerprint=()=>JSON.stringify({project:state.project,media:Project.serialize().media,mix:[state.masterVolume,state.muted]});
             const before=fingerprint(),snapshot=ProjectValidation.validate(Project.serialize());

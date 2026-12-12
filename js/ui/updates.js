@@ -31,7 +31,7 @@ const Updates = (() => {
       }
       badge();
       if(manual) {
-        if(state.exporting || document.querySelector('.modal-back'))UI.toast('Update check complete. You can open Updates from Help when you are ready.');
+        if(state.exporting || window.ImageStudio?.active || document.querySelector('.modal-back'))UI.toast('Update check complete. You can open Updates from Help when you are ready.');
         else if(UpdateCore.newer(latest.version,info.version))await show();
         else UI.toast('You are using the latest stable release. Happy editing!');
       }

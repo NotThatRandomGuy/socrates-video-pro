@@ -47,12 +47,12 @@
 
   /* ---- global drag & drop of files ---- */
   window.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
-  window.addEventListener('drop', async e => { if (e.target.closest('#tlTracks, #panel-media, #previewOverlay')) return; if (e.dataTransfer.files.length) { e.preventDefault(); const added = await Media.importFiles(Array.from(e.dataTransfer.files)); UI.toast(`Imported ${added.length} file(s)`); UI.switchTab('media'); } });
+  window.addEventListener('drop', async e => { if(window.ImageStudio?.active){e.preventDefault();return;} if (e.target.closest('#tlTracks, #panel-media, #previewOverlay')) return; if (e.dataTransfer.files.length) { e.preventDefault(); const added = await Media.importFiles(Array.from(e.dataTransfer.files)); UI.toast(`Imported ${added.length} file(s)`); UI.switchTab('media'); } });
 
   /* ---- keyboard shortcuts ---- */
   let lRate = 0;
   document.addEventListener('keydown', (e) => {
-    if (document.querySelector('.modal-back')) return;
+    if (window.ImageStudio?.active || document.querySelector('.modal-back')) return;
     const tag = e.target.tagName; const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable;
     if (typing && !(e.ctrlKey || e.metaKey) && e.key !== 'Escape') return;
     if (typing && (e.ctrlKey || e.metaKey) && ['a', 'c', 'v', 'x', 'z', 'y'].includes(e.key.toLowerCase()) && tag !== 'SELECT') return;

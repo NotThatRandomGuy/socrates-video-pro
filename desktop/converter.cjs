@@ -20,7 +20,13 @@ function register({app,ipcMain,dialog,shell,getWindow}){
  }
  async function start(value){
   if(busy())throw Error('A conversion is already running');
-  const config=Engine.options(value),input=inputs.get(value.id);
+  const config=Engine.options(value);
+  const artwork=value.artwork;
+  let input=inputs.get(value.id);
+  if(artwork!==undefined){
+   if(config.kind!=='image'||!(artwork instanceof Uint8Array)||artwork.length<24||artwork.length>128*1024*1024||!Buffer.from(artwork.buffer,artwork.byteOffset,8).equals(Buffer.from('89504e470d0a1a0a','hex')))throw Error('Please export a valid Image Studio canvas.');
+   input={kind:'image',path:path.join(app.getPath('pictures'),'Image Studio.png')};
+  }
   if(!input||input.kind!==config.kind)throw Error('Please choose the source file again');
   if(await getWindow().webContents.executeJavaScript('!!state.exporting || Recorder.recording'))throw Error('Please finish export or recording before starting a conversion');
   if(busy())throw Error('A conversion is already running');
@@ -33,18 +39,20 @@ function register({app,ipcMain,dialog,shell,getWindow}){
    if(choice.canceled||controller.signal.aborted){status={...status,state:'cancelled',phase:'Conversion cancelled',progress:null};return {cancelled:true};}
    const output=path.resolve(choice.filePath);
    if(Engine.canonical(path.extname(output).slice(1))!==config.format)throw Error('Please save with the .'+config.format+' extension');
-   const sourceStat=await fs.promises.stat(input.path);
+   const sourceStat=artwork?null:await fs.promises.stat(input.path);
    let destinationStat;try{destinationStat=await fs.promises.stat(output);}catch(e){if(e.code!=='ENOENT')throw e;}
-   if(destinationStat&&sourceStat.dev===destinationStat.dev&&sourceStat.ino===destinationStat.ino)throw Error('Please save to a separate file. Your original will be kept.');
-   if(path.resolve(input.path)===output)throw Error('Please save to a separate file. Your original will be kept.');
+   if(destinationStat&&sourceStat&&sourceStat.dev===destinationStat.dev&&sourceStat.ino===destinationStat.ino)throw Error('Please save to a separate file. Your original will be kept.');
+   if(!artwork&&path.resolve(input.path)===output)throw Error('Please save to a separate file. Your original will be kept.');
    if(controller.signal.aborted)throw Error('Conversion cancelled');
    work=await fs.promises.mkdtemp(path.join(path.dirname(output),'.socrates-convert-'));
    const temporary=path.join(work,'converted.'+config.format);
-   await Engine.convert({engines,input:input.path,output:temporary,...config,signal:controller.signal,onProgress:update=>{status={...status,...update};}});
+   let sourcePath=input.path;
+   if(artwork){sourcePath=path.join(work,'canvas.png');await fs.promises.writeFile(sourcePath,artwork,{flag:'wx'});}
+   await Engine.convert({engines,input:sourcePath,output:temporary,...config,signal:controller.signal,onProgress:update=>{status={...status,...update};}});
    if(controller.signal.aborted)throw Error('Conversion cancelled');
    if(!(await fs.promises.stat(temporary)).size)throw Error('The converted file was empty');
    // Recheck identity after encoding in case the destination changed while working.
-   try{const now=await fs.promises.stat(output);if(now.dev===sourceStat.dev&&now.ino===sourceStat.ino)throw Error('The destination now points to the original file. Please choose a separate file.');}catch(e){if(e.code!=='ENOENT')throw e;}
+   try{const now=await fs.promises.stat(output);if(sourceStat&&now.dev===sourceStat.dev&&now.ino===sourceStat.ino)throw Error('The destination now points to the original file. Please choose a separate file.');}catch(e){if(e.code!=='ENOENT')throw e;}
    if(controller.signal.aborted)throw Error('Conversion cancelled');
    // Commit only after the final cancellation check; do not yield between them.
    fs.renameSync(temporary,output);
